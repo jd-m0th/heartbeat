@@ -4,7 +4,7 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
-## [Unreleased] — 2026-12-16 · Distribución sin compilar: Releases + binario autocontenido
+## Sesión — 2026-12-16 · Distribución sin compilar: Releases + binario autocontenido
 
 - `bin/heartbeatctl` (nuevo, portable): arrancar/parar/restart/status/logs/
   open/build el servidor sin depender de funciones del `.bashrc` ni rutas
@@ -27,7 +27,7 @@ agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 - `README.md`: sección «Binarios precompilados (GitHub Releases)» con los
   pasos de descarga/ejecución y el requisito de glibc >= 2.39 para Linux.
 
-## [Unreleased] — 2026-12-16 · Portabilidad: compilación en otra máquina
+## Sesión — 2026-12-16 · Portabilidad: compilación en otra máquina
 
 - `src/pipeline.rs`: el script embebido de YouTube ya no tiene como último
   recurso la ruta fija `/home/josedz/heartbeat`; ahora usa `os.getcwd()`.
@@ -43,7 +43,7 @@ agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
   (token de API autogenerado, `config/` fuera del repo).
 - Verificado: `cargo check` en verde tras el cambio de `pipeline.rs`.
 
-## [Unreleased] — 2026-12-16 · Script nuevo: `changelog_summary.py` (CHANGELOG → correo con Ollama)
+## Sesión — 2026-12-16 · Script nuevo: `changelog_summary.py` (CHANGELOG → correo con Ollama)
 
 Nuevo script de producto `scripts/changelog_summary.py` (+ manifiesto para
 la pestaña Tareas; sin cambios de backend):
@@ -75,7 +75,7 @@ la pestaña Tareas; sin cambios de backend):
   argv con espacios y comillas, y **envío real aceptado por Gmail** a un
   contacto de la libreta (`--to m0th`, 3 entradas).
 
-## [Unreleased] — 2026-12-15 · Script nuevo: `rss_watch.py` (RSS/Atom → correo)
+## Sesión — 2026-12-15 · Script nuevo: `rss_watch.py` (RSS/Atom → correo)
 
 Nuevo script de producto `scripts/rss_watch.py` (+ manifiesto para la
 pestaña Tareas; sin cambios de backend — el descubrimiento de
@@ -123,7 +123,7 @@ pestaña Tareas; sin cambios de backend — el descubrimiento de
   con novedades simuladas, **envío real aceptado por Gmail**, rerun
   idempotente («sin novedades») y tolerancia a un timeout de una fuente.
 
-## [Unreleased] — 2026-12-15 · UI: interfaz 100 % en español
+## Sesión — 2026-12-15 · UI: interfaz 100 % en español
 
 Solo frontend (`src/dashboard.html`); sin cambios de backend ni de
 formato de datos. La interfaz queda íntegramente en español (antes
@@ -150,7 +150,7 @@ Verificado en
 vivo con petición autenticada a `/dashboard`: 0 literales en inglés
 restantes.
 
-## [Unreleased] — 2026-12-15 · Seguridad: ronda 5 cybersec (cierre)
+## Sesión — 2026-12-15 · Seguridad: ronda 5 cybersec (cierre)
 
 Auditoría de TODO el proyecto (detalle y verificación en vivo en
 `security_audit.md`, sección «ronda 5»; probe `logs/aud5_probe.py`
@@ -177,7 +177,7 @@ Auditoría de TODO el proyecto (detalle y verificación en vivo en
   el puerto); `logs/aud5_probe.py` corregido (esquema real de
   `schedule`, extracción de `data.task_id`, traversal acepta 405).
 
-## [Unreleased] — 2026-12-15 · Cambiado: auditoría de robustez y limpieza (0 warnings)
+## Sesión — 2026-12-15 · Cambiado: auditoría de robustez y limpieza (0 warnings)
 
 Ronda de revisión completa del proyecto (robustez, simpleza, APIs deprecadas).
 Sin cambios de comportamiento ni de formato de datos; todo lo existente
@@ -205,7 +205,7 @@ carga igual.
   (Python 3.13), servidor reiniciado con el binario nuevo y la tarea
   «daily_digest 06:00» intacta.
 
-## [Unreleased] — 2026-12-15 · Agregado: hora fija para tareas cíclicas (p. ej. digest a las 06:00)
+## Sesión — 2026-12-15 · Agregado: hora fija para tareas cíclicas (p. ej. digest a las 06:00)
 
 - **UI (pestaña Tareas)**: en modo Cíclica aparece un campo opcional
   «a las HH:MM». Al crear la tarea, el navegador calcula la próxima
@@ -227,7 +227,7 @@ carga igual.
   creada la tarea real «daily_digest.py a las 06:00» (primer disparo
   16/12 06:00); `at` inválido → 400.
 
-## [Unreleased] — 2026-12-15 · Agregado: el digest incluye las tareas pendientes de hoy + clima en tabla
+## Sesión — 2026-12-15 · Agregado: el digest incluye las tareas pendientes de hoy + clima en tabla
 
 - **`scripts/daily_digest.py`**:
   - **📋 Tareas del día**: la sección «Agenda de hoy» suma ahora las one-shots
@@ -247,7 +247,7 @@ carga igual.
 - Verificado: tarea temporal de prueba visible en la agenda (`⏱ 23:30 💻`),
   clima con tabla, envío real multipart a la bandeja.
 
-## [Unreleased] — 2026-12-15 · Agregado: correos en HTML (multipart/alternative) — `daily_digest.py` ahora envía titulares hipervinculados
+## Sesión — 2026-12-15 · Agregado: correos en HTML (multipart/alternative) — `daily_digest.py` ahora envía titulares hipervinculados
 
 - **`src/smtp.rs`**: nuevo `build_multipart_message()` (RFC 2045/5322:
   `multipart/alternative` con parte `text/plain` de respaldo + parte
@@ -263,7 +263,7 @@ carga igual.
   bloque monoespaciado) y la versión texto plano anterior como fallback.
   Verificado: 50/50 pruebas cargo + envío real multipart a la bandeja.
 
-## [Unreleased] — 2026-12-15 · Agregado: primer script "de producto" — `daily_digest.py` (digest diario por correo) + params `select` en manifests
+## Sesión — 2026-12-15 · Agregado: primer script "de producto" — `daily_digest.py` (digest diario por correo) + params `select` en manifests
 
 - **`scripts/daily_digest.py`** (+ manifest): digest personal por correo —
   saludo personalizado con el nombre resuelto desde la libreta de contactos,
@@ -282,7 +282,7 @@ carga igual.
   pinta un desplegable con la libreta de contactos (valor = email) en vez de
   un campo de texto libre (usado por el digest para elegir destinatario).
 
-## [Unreleased] — 2026-12-15 · Agregado: recordatorios y cumpleaños en el calendario (`/api/events`)
+## Sesión — 2026-12-15 · Agregado: recordatorios y cumpleaños en el calendario (`/api/events`)
 
 - **Nuevo módulo `src/events.rs`** (lógica pura, 6 pruebas unitarias): validación
   de eventos, algoritmo civil de fechas sin dependencias, ocurrencias anuales de
@@ -305,7 +305,7 @@ carga igual.
 - Probe en vivo `logs/probe_events.py`: 14/14 PASS (API, validaciones 400,
   persistencia, borrado y 404).
 
-## [Unreleased] — 2026-12-15 · Agregado: libreta de contactos (destinatarios guardados, multiselección) + helper `hb_mail.py` para scripts
+## Sesión — 2026-12-15 · Agregado: libreta de contactos (destinatarios guardados, multiselección) + helper `hb_mail.py` para scripts
 
 - **Libreta de contactos** (`config/contacts.json`, metadatos en claro, carga
   best-effort, guardado atómico tmp+fsync+rename): API `GET/POST /api/contacts`
@@ -330,7 +330,7 @@ carga igual.
   validación de contactos, normalización de listas en `build_task`) + envío
   real de prueba por `hb_mail.py`.
 
-## [Unreleased] — 2026-12-15 · Cambiado: fase anclada en la creación + política de catch-up de tareas
+## Sesión — 2026-12-15 · Cambiado: fase anclada en la creación + política de catch-up de tareas
 
 - **Fase anclada** (`interval_next_due_ms`): el próximo disparo de una tarea
   cíclica pasa a ser la primera ocurrencia de `created_at_ms + n*periodo`
@@ -353,7 +353,7 @@ carga igual.
   vivo `logs/probe_catch_up.py` 12/12 PASS (hueco simulado de 10 min: la tarea
   con catch-up se ejecuta; con catch_up=false se omite y avanza de fase).
 
-## [Unreleased] — 2026-12-15 · Agregado: scripts de consola descubribles + notificación por correo de las tareas
+## Sesión — 2026-12-15 · Agregado: scripts de consola descubribles + notificación por correo de las tareas
 
 - Dashboard: nueva pestaña **«📅 Calendario»** con vista mensual de las
   planificaciones (lee `/api/tasks` al abrirla): navegación ◀/▶/hoy, tareas
@@ -422,7 +422,7 @@ campos dinámicos y aviso por correo usando credenciales SMTP ya guardadas.
   creada + ejecutada (`hola-desde-comando`); tarea script con params creada +
   ejecutada (`sitio OK — HTTP 200 en 33 ms`); nombre de param inválido → 400.
 
-## [Unreleased] — 2026-12-15 · Agregado: motor de tareas genérico (pestaña «Tareas», `/api/tasks`)
+## Sesión — 2026-12-15 · Agregado: motor de tareas genérico (pestaña «Tareas», `/api/tasks`)
 
 La descarga de YouTube pasa a ser **uno de los kinds** de un motor de tareas
 general: las tareas nuevas por consola se definirán como archivos `.py` que
@@ -470,7 +470,7 @@ acordado 2026-12-15).
   toggle y limpieza final. El probe aplica backoff ante 429: el rate limiter
   (50 req/10 s, audit point 9) es una feature intencional y no se relaja.
 
-## [Unreleased] — 2026-12-15 · Restaurado: action log del heartbeat + `GET /api/heartbeat/log`
+## Sesión — 2026-12-15 · Restaurado: action log del heartbeat + `GET /api/heartbeat/log`
 
 ### Agregado
 - `ActionLog` + `Heartbeat.action_log` (src/lib.rs): buffer de acciones acotado
@@ -494,7 +494,7 @@ acordado 2026-12-15).
   17 previas (smtp 15, pipeline 2) + 3 de integración.
 - Probe en vivo (logs/probe_action_log.py): todo en PASS: endpoint 200 con {success,count,cap:1000,entries}; 401 sin token; log vacio mientras los cycles avanzan (regla "ticks sin acciones no registran nada" verificada en vivo); end-to-end OK: tarea programada ejecutada por el barrido y registrada como `2026-12-15T08:42:17Z scheduled subtitle task subtitle_dQw4w9WgXcQ executed: ok`; cleanup completado (schedule de prueba borrado, servidor detenido)
 
-## [Unreleased] — 2026-12-15 · Documentación: README.md actualizado + CHANGELOG completado (reconstrucción)
+## Sesión — 2026-12-15 · Documentación: README.md actualizado + CHANGELOG completado (reconstrucción)
 
 ### Cambiado
 - `README.md` (2026-12-15): actualizado para reflejar el estado actual —
@@ -522,7 +522,7 @@ acordado 2026-12-15).
   sin `q` → 400) y `logs/probe_search_fix.py` (search → 200, 15
   resultados).
 
-## [Unreleased] — 2026-12-15 · Corregido: `GET /api/youtube/search` devolvía 500 (`import os` faltante)
+## Sesión — 2026-12-15 · Corregido: `GET /api/youtube/search` devolvía 500 (`import os` faltante)
 
 ### Corregido
 - `youtube_search()` en `src/pipeline.rs`: el script Python embebido leía
@@ -539,7 +539,7 @@ acordado 2026-12-15).
   - Live from Joshua Tree»); `cargo test` 20/20. Probe:
   `logs/probe_search_fix.py`.
 
-## [Unreleased] — 2026-12-14 · YouTube: búsqueda en 2 pasos, cookies.txt y auto-actualización de yt-dlp (reconstruido el 2026-12-15)
+## Sesión — 2026-12-14 · YouTube: búsqueda en 2 pasos, cookies.txt y auto-actualización de yt-dlp (reconstruido el 2026-12-15)
 
 ### Añadido
 - **Búsqueda de YouTube** `GET /api/youtube/search?q=` (query obligatoria,
@@ -581,7 +581,7 @@ acordado 2026-12-15).
   roto —NameError— y se corrigió el 2026-12-15; ver entrada superior.)
 - `cargo test` 20/20.
 
-## [Unreleased] — 2026-12-14 · Descargas mudadas dentro del proyecto: `downloads/subtitles` y `downloads/mp3` (reconstruido el 2026-12-15)
+## Sesión — 2026-12-14 · Descargas mudadas dentro del proyecto: `downloads/subtitles` y `downloads/mp3` (reconstruido el 2026-12-15)
 
 ### Cambiado
 - Todas las descargas viven ahora dentro del árbol del proyecto:
@@ -600,7 +600,7 @@ acordado 2026-12-15).
   que citan MP3 en `goose/youtube-mp3-downloader/downloads/` se refieren a
   la ubicación antigua.
 
-## [Unreleased] — 2026-12-14 · SMTP: secretos cifrados en reposo (AES-256-GCM), sobreviven a reinicios (reconstruido el 2026-12-15)
+## Sesión — 2026-12-14 · SMTP: secretos cifrados en reposo (AES-256-GCM), sobreviven a reinicios (reconstruido el 2026-12-15)
 
 ### Añadido
 - **Secretos cifrados en reposo**: master key de 32 bytes (getrandom) en
@@ -627,7 +627,7 @@ acordado 2026-12-15).
 - `config/smtp_master.key` (0600) y `config/smtp_secrets.enc` (0600)
   presentes desde el 2026-12-14 13:48; `cargo test` 20/20 (2026-12-15).
 
-## [Unreleased] — 2026-12-14 · Pipeline YouTube/MP3: dependencias en `.venv` + parseo robusto
+## Sesión — 2026-12-14 · Pipeline YouTube/MP3: dependencias en `.venv` + parseo robusto
 
 > *Nota (2026-12-15): las descargas se mudaron a `<proyecto>/downloads/` —
 > ver la entrada «Descargas mudadas dentro del proyecto». El MP3 citado en
@@ -660,7 +660,7 @@ acordado 2026-12-15).
 - `/api/youtube/list` (subtítulos) → `success: true`.
 - `ffmpeg` en `/usr/bin/ffmpeg` (lo requiere `FFmpegExtractAudio`).
 
-## [Unreleased] — 2026-12-14 · Parada limpia del servidor (SIGTERM/SIGINT) + `stop-heartbeat`
+## Sesión — 2026-12-14 · Parada limpia del servidor (SIGTERM/SIGINT) + `stop-heartbeat`
 
 ### Corregido
 - **El servidor no moría con señales**: un `kill`/`pkill` (SIGTERM) dejaba
@@ -688,7 +688,7 @@ acordado 2026-12-15).
 - SIGTERM → proceso termina solo (exit 0), 0 líneas extra de log, puerto
   liberado; `stop-heartbeat` probado end-to-end contra la instancia real.
 
-## [Unreleased] — 2026-12-14 · UI por pestañas + refresh rate del heartbeat ajustable
+## Sesión — 2026-12-14 · UI por pestañas + refresh rate del heartbeat ajustable
 
 ### Añadido
 - **Control del refresh rate del heartbeat**: la cabecera del dashboard
@@ -718,7 +718,7 @@ acordado 2026-12-15).
   con su propio scroll. El widget del heartbeat vive en la cabecera, visible
   desde cualquier pestaña. Tests: 17/17 en verde; build release sin warnings.
 
-## [Unreleased] — 2026-12-14 · Re-auditoría de seguridad del módulo SMTP (ronda 4)
+## Sesión — 2026-12-14 · Re-auditoría de seguridad del módulo SMTP (ronda 4)
 
 ### Corregido
 - **F1 (HIGH) — Inyección de comandos SMTP / cabeceras vía `username`**:
@@ -755,7 +755,7 @@ acordado 2026-12-15).
   + validación de Host y el uso es local mono-usuario. Aceptado y
   anotado en `security_audit.md`.
 
-## [Unreleased] — 2026-12-14 · SMTP Mail (envío de correo con secretos en memoria)
+## Sesión — 2026-12-14 · SMTP Mail (envío de correo con secretos en memoria)
 
 > *Nota (2026-12-15): los secretos ya no viven solo en memoria — ver la
 > entrada «SMTP: secretos cifrados en reposo (AES-256-GCM)». Las
@@ -819,7 +819,7 @@ acordado 2026-12-15).
   la API en el banner de arranque.
 - `README.md`: referencia de la API ampliada con `/api/smtp/*`.
 
-## [Unreleased] — 2026-12-14 · Endurecimiento de seguridad + documentación
+## Sesión — 2026-12-14 · Endurecimiento de seguridad + documentación
 
 ### Añadido
 - Middleware `ApiAuth` en `src/main.rs` que protege todas las rutas `/api/*`
@@ -971,10 +971,15 @@ en vivo (probes en `logs/probe5.py` y siguientes):
   token injectado). Servidor relanzado vía `init-heartbeat` (PID en
   logs/heartbeat.pid).
 
-## v0.1.1 (2026-12-16)
+> Las secciones «Sesión» de arriba son el detalle del desarrollo diario;
+> todo ese contenido quedó incluido en las releases v0.1.0 y v0.1.1.
+> No hay nada sin publicar en este momento.
+
+## [v0.1.1] — 2026-12-16
 - Nuevo asset `heartbeat-linux-armv7` (ARMv7 32 bits, glibc >= 2.31): Raspberry Pi 2 con Pi OS 32-bit. Compilado via QEMU en contenedor arm32v7/ubuntu:20.04.
 
-## v0.1.0 (2026-12-16)
+
+## [v0.1.0] — 2026-12-16
 - CI de Release: binarios **solo Linux** — x86_64 y **ARM64 (Raspberry Pi 64 bits)** — compilados en contenedores ubuntu:22.04 (glibc >= 2.35: Ubuntu 22.04+, Debian 12, Pi OS Bookworm+). Fuera Windows/macOS.
 - Dashboard HTML embebido en el binario (`include_str!`): en la otra máquina basta descargar el binario y ejecutarlo.
 - Assets de la Release: `heartbeat-linux-x86_64`, `heartbeat-linux-arm64`, `heartbeatctl`.

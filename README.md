@@ -59,20 +59,32 @@ al repositorio. El servidor escucha siempre en 127.0.0.1:9876.
 ### Binarios precompilados (GitHub Releases, sin compilar)
 
 Cada tag `v*` dispara el workflow `.github/workflows/release.yml`, que
-compila en GitHub y adjunta a la Release los ejecutables para **Linux
-(x86_64, requiere glibc >= 2.39, p.ej. Ubuntu 24.04+/Fedora 40+)**,
-**Windows (x86_64)** y **macOS (Apple Silicon)**. En la otra maquina solo
-hace falta descargar y ejecutar:
+compila en GitHub (dentro de contenedores ubuntu:22.04, glibc baseline 2.35)
+y adjunta a la Release:
 
-    # Linux (ejemplo)
+- `heartbeat-linux-x86_64` — PC/servidor Linux 64 bits
+- `heartbeat-linux-arm64` — **Raspberry Pi 3/4/5 con sistema 64 bits**
+  (Pi OS Bookworm+), y otro ARM64 generico
+- `heartbeatctl` — script de arranque/parado portable
+
+Requisito en Linux: glibc >= 2.35 (Ubuntu 22.04+, Debian 12, Fedora 36+,
+Pi OS Bookworm+). En la otra maquina solo hace falta descargar y ejecutar:
+
+    # Linux x86_64
     curl -L -o heartbeat \
       https://github.com/jd-m0th/heartbeat/releases/latest/download/heartbeat-linux-x86_64
-    chmod +x heartbeat
-    ./heartbeat
+    chmod +x heartbeat && ./heartbeat
+
+    # Raspberry Pi 64 bits
+    curl -L -o heartbeat \
+      https://github.com/jd-m0th/heartbeat/releases/latest/download/heartbeat-linux-arm64
+    chmod +x heartbeat && ./heartbeat
 
 El binario lleva el dashboard HTML incrustado (no necesita `src/` a su
-lado). El pipeline de YouTube sigue necesitando `python3` + `yt-dlp` +
-`ffmpeg` en la maquina si se usa esa pestana; el resto funciona standalone.
+lado) y no depende de OpenSSL del sistema. El pipeline de YouTube sigue
+necesitando `python3` + `yt-dlp` + `ffmpeg` en la maquina si se usa esa
+pestana; el resto funciona standalone. Para otras plataformas (macOS,
+Windows) o arquitecturas, compilar desde fuente (seccion 1).
 
 ## 2. Arrancar el servidor
 

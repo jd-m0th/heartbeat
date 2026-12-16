@@ -1,7 +1,10 @@
 name: Release
 
-# Al publicar un tag v* (p.ej. v0.1.0) se compilan los binarios de las 3
-# plataformas y se adjuntan a una GitHub Release automatica.
+# Al publicar un tag v* (p.ej. v0.1.0) se compilan los binarios Linux
+# (x86_64 y ARM64/Raspberry Pi) y se adjuntan a una GitHub Release.
+# La compilacion ocurre dentro de un contenedor ubuntu:22.04 (glibc 2.35)
+# para que los binarios funcionen en cualquier distro moderna:
+# Ubuntu 22.04+, Debian 12, Pi OS Bookworm+.
 on:
   push:
     tags: ["v*"]
@@ -15,36 +18,37 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            asset: heartbeat-linux-x86_64
-            bin: target/release/heartbeat
-          - os: windows-latest
-            asset: heartbeat-windows-x86_64.exe
-            bin: target/release/heartbeat.exe
-          - os: macos-latest
-            asset: heartbeat-macos-arm64
-            bin: target/release/heartbeat
-    runs-on: ${{ matrix.os }}
+          - runner: ubuntu-latest        # x86_64
+            arch: x86_64
+          - runner: ubuntu-24.04-arm     # ARM64 (nativo, para Raspberry Pi 64-bit)
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-      - name: Build (release)
-        run: cargo build --release
-      - name: Stage asset
-        shell: bash
+      - name: Build (release) en contenedor ubuntu:22.04 (glibc 2.35)
         run: |
-          cp "${{ matrix.bin }}" "${{ matrix.asset }}"
-          test -s "${{ matrix.asset }}"
+          docker run --rm \
+            -v "$PWD":/src -w /src \
+            -e CARGO_HOME=/src/.cargo -e ARCH \
+            ubuntu:22.04 bash -euc '
+              apt-get update -qq &&
+              apt-get install -y -qq --no-install-recommends \
+                curl ca-certificates build-essential pkg-config libssl-dev &&
+              curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs |
+                sh -s -- -y --profile minimal --default-toolchain stable &&
+              . "$CARGO_HOME/env" &&
+              cargo build --release &&
+              cp target/release/heartbeat /src/heartbeat-linux-ARCH'
+        env:
+          ARCH: ${{ matrix.arch }}
+      - name: Stage asset
+        run: |
+          test -s "heartbeat-linux-${{ matrix.arch }}"
+          file "heartbeat-linux-${{ matrix.arch }}" || true
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.asset }}
-          path: ${{ matrix.asset }}
+          name: heartbeat-linux-${{ matrix.arch }}
+          path: heartbeat-linux-${{ matrix.arch }}
           if-no-files-found: error
 
   release:
@@ -62,4 +66,5 @@ jobs:
           chmod +x bin/heartbeatctl
           gh release create "$GITHUB_REF_NAME" dist/*/* bin/heartbeatctl \
             --title "Heartbeat $GITHUB_REF_NAME" \
-            --notes "Binarios precompilados. Ejecuta el correspondiente a tu plataforma (el de Linux requiere una distro reciente, glibc >= 2.39). Al primer arranque se crea config/ con el token de API. Instructions: README.md"
+            --notes "Binarios precompilados Linux (x86_64 y ARM64/Raspberry Pi 64-bit, glibc >= 2.35: Ubuntu 22.04+, Debian 12, Pi OS Bookworm+). Incluye heartbeatctl para arrancar/parar. Al primer arranque se crea config/ con el token de API. Ver README."
+

@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Registrar qemu-binfmt (solo armv7)
         if: matrix.qemu
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static
+        run: docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
       - name: Build (release) en contenedor ${{ matrix.image }}
         run: |
           docker run --rm ${{ matrix.platform }} \

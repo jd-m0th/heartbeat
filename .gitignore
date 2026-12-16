@@ -24,3 +24,7 @@ __pycache__/
 /.profile
 /FirstInstructions.odt
 /test_triton.py
+
+# === Accidentes del sandbox (HOME apunta al repo) ===
+/.git-credentials
+/.gitconfig

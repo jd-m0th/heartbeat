@@ -25,6 +25,37 @@ actualiza con pip sin sudo (`POST /api/youtube/ytdlp/update`).
     cargo build --release    # release -> target/release/heartbeat
     cargo test               # pruebas unitarias
 
+### Compilar en otra maquina (requisitos)
+
+El repositorio no lleva artefactos de compilacion ni datos locales (`target/`,
+`config/`, `logs/` y `downloads/` estan en `.gitignore`). Para compilar en
+otro equipo solo necesitas:
+
+1. **Rust estable** via [rustup](https://rustup.rs) (`curl --proto '=https'
+   --tlsv1.2 -sSf https://sh.rustup.rs | sh`). Compilado y probado con
+   rustc 1.100.x, edition 2021; `rust-toolchain.toml` fija el canal estable.
+2. **Dependencias del sistema** (solo Linux, las pide `native-tls` ->
+   OpenSSL del sistema):
+   - Debian/Ubuntu: `sudo apt install build-essential pkg-config libssl-dev`
+   - Fedora/RHEL: `sudo dnf install gcc pkg-config openssl-devel`
+   - Windows y macOS no necesitan OpenSSL (native-tls usa Schannel /
+     Security.framework del sistema).
+3. **Red en el primer build** para descargar los crates (el `Cargo.lock`
+   fija versiones exactas; despues de la primera vez funciona offline).
+4. Opcional, solo para el pipeline de YouTube: `python3` con `yt-dlp` y
+   `ffmpeg` (ver seccion 0).
+
+Pasos:
+
+    git clone https://github.com/jd-m0th/heartbeat.git
+    cd heartbeat
+    cargo build --release
+    ./target/release/heartbeat
+
+Al primer arranque se crean `config/` y el token de API (`config/api_token`,
+32 bytes aleatorios, modo 0600) automaticamente; esos datos nunca se suben
+al repositorio. El servidor escucha siempre en 127.0.0.1:9876.
+
 ## 2. Arrancar el servidor
 
 ### Metodo habitual: funciones del .bashrc

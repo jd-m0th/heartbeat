@@ -165,7 +165,7 @@ impl YoutubePipelineManager {
         let script = r#"
 import sys
 import os as _os
-sys.path.insert(0, _os.path.join(_os.environ.get('HEARTBEAT_PROJECT_ROOT', '/home/josedz/heartbeat'), 'pipeline'))
+sys.path.insert(0, _os.path.join(_os.environ.get('HEARTBEAT_PROJECT_ROOT', _os.getcwd()), 'pipeline'))
 from youtube_subtitle_downloader import download_subtitles
 import json
 
@@ -222,7 +222,7 @@ print(json.dumps(result))
         let script = r#"
 import sys
 import os as _os
-sys.path.insert(0, _os.path.join(_os.environ.get('HEARTBEAT_PROJECT_ROOT', '/home/josedz/heartbeat'), 'pipeline'))
+sys.path.insert(0, _os.path.join(_os.environ.get('HEARTBEAT_PROJECT_ROOT', _os.getcwd()), 'pipeline'))
 from youtube_subtitle_downloader import list_available_subtitles
 import json
 

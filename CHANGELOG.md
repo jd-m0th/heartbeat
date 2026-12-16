@@ -4,6 +4,22 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## [Unreleased] — 2026-12-16 · Portabilidad: compilación en otra máquina
+
+- `src/pipeline.rs`: el script embebido de YouTube ya no tiene como último
+  recurso la ruta fija `/home/josedz/heartbeat`; ahora usa `os.getcwd()`.
+  (En la práctica el root se inyecta siempre vía `HEARTBEAT_PROJECT_ROOT`,
+  pero la ruta local hardcodeada era un riesgo latente al clonar en otro
+  equipo.)
+- `rust-toolchain.toml`: fija el canal `stable` para que rustup seleccione
+  e instale la toolchain correcta automáticamente en cualquier máquina.
+- `README.md`, sección 1: nueva «Compilar en otra maquina (requisitos)» —
+  rustup, `build-essential`/`pkg-config`/`libssl-dev` en Linux (openssl del
+  sistema para `native-tls`; en Windows/macOS no hace falta), red solo en el
+  primer build (`Cargo.lock` versiona deps exactas) y arranque en limpio
+  (token de API autogenerado, `config/` fuera del repo).
+- Verificado: `cargo check` en verde tras el cambio de `pipeline.rs`.
+
 ## [Unreleased] — 2026-12-16 · Script nuevo: `changelog_summary.py` (CHANGELOG → correo con Ollama)
 
 Nuevo script de producto `scripts/changelog_summary.py` (+ manifiesto para

@@ -1,0 +1,4 @@
+# Canal de Rust usado por el proyecto (rustup lo instala/selecciona solo).
+# Compilado y probado con 1.100.x; cualquier estable posterior debe funcionar.
+[toolchain]
+channel = "stable"

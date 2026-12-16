@@ -24,8 +24,8 @@
       "label": "Titulares por medio (1-5)",
       "type": "text",
       "required": false,
-      "default": "2",
-      "placeholder": "2"
+      "default": "5",
+      "placeholder": "5"
     },
     {
       "name": "config",

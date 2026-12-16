@@ -346,9 +346,12 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
   ese día** leídas de `config/task_*.json`, con su hora), titulares de
   4 medios RSS (El País [ES], BBC Mundo [internacional] y los temáticos
   Ars Technica [tecnología] y Krebs on Security [ciberseguridad]; dedupe),
-  precio BTC/ETH (CoinGecko) y clima del día (Open-Meteo, en tabla
-  HTML). Params: `--to` (correo o nombre de la libreta), `--city`, `--n`
-  (titulares/medio), `--config`; `--dry-run` imprime sin enviar. Solo
+  precio BTC/ETH (CoinGecko) y clima (Open-Meteo, en tabla HTML con las
+  próximas 5 franjas de 3 h —incluidas las de mañana— y prob. máx. de
+  lluvia de las próximas 24 h). Params: `--to` (correo o nombre de la
+  libreta), `--city` (admite «Ciudad, País», p. ej. «San Diego,
+  Venezuela»), `--n` (titulares/medio, def. 5), `--config`; `--dry-run`
+  imprime sin enviar. Solo
   biblioteca estándar y secciones tolerantes a fallos (con un reintento ante
   errores transitorios de red). Se envía en **HTML con titulares
   hipervinculados** a la noticia original (multipart/alternative; la versión

@@ -46,7 +46,7 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timedelta
 import html as html_mod
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -335,7 +335,7 @@ def obtener_meteo(lat, lon, tz):
             "longitude": lon,
             "hourly": "temperature_2m,precipitation_probability,weather_code",
             "daily": "sunrise,sunset",
-            "forecast_days": 1,
+            "forecast_days": 5,
             "timezone": tz,
         },
         timeout=15,
@@ -344,20 +344,34 @@ def obtener_meteo(lat, lon, tz):
 
 def _datos_clima(meteo, now):
     """De la respuesta de Open-Meteo saca (bloques, max_lluvia, amanecer, atardecer).
-    bloques = [(HH:MM, temp, prob)] con las franjas restantes cada 3h."""
+    La previsión cubre 5 días: bloques = [(etiqueta, temp, prob)] con las
+    próximas 5 franjas cada 3h (las de mañana llevan su etiqueta) y
+    max_lluvia = prob. máxima en las próximas 24 h."""
     hourly = meteo["hourly"]
+    ahora = now.replace(minute=0, second=0, microsecond=0)
     pares = []
     for t, temp, prob in zip(
         hourly["time"], hourly["temperature_2m"], hourly["precipitation_probability"]
     ):
         hora = datetime.fromisoformat(t)
-        if hora >= now.replace(minute=0, second=0, microsecond=0):
+        if hora >= ahora:
             pares.append((hora, temp, prob))
+
+    dias = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+
+    def etiqueta(h):
+        if h.date() == ahora.date():
+            return h.strftime("%H:%M")
+        if h.date() == (ahora + timedelta(days=1)).date():
+            return "mañana %s" % h.strftime("%H:%M")
+        return "%s %s" % (dias[h.weekday()], h.strftime("%H:%M"))
+
     bloques = [
-        (h.strftime("%H:%M"), tp, p)
+        (etiqueta(h), tp, p)
         for h, tp, p in pares if h.hour % 3 == 0
     ][:5]
-    nums = [p for _, _, p in pares if isinstance(p, (int, float))]
+    nums = [p for h, _, p in pares
+            if h <= ahora + timedelta(hours=24) and isinstance(p, (int, float))]
     max_lluvia = max(nums) if nums else 0
     daily = meteo.get("daily") or {}
     amanecer = (daily.get("sunrise") or ["?"])[0][-5:]
@@ -392,7 +406,7 @@ def clima_html_fragment(bloques, max_lluvia, amanecer, atardecer):
     )
     # El resumen viaja como fila PIE de la propia tabla: un <div> suelto
     # tras </table> algunos clientes lo renderizan como «texto citado».
-    pie = [f"🌧 Prob. máx. de lluvia: {max_lluvia:.0f}%"]
+    pie = [f"🌧 Prob. máx. de lluvia (próx. 24 h): {max_lluvia:.0f}%"]
     if amanecer != "?":
         pie.append(f"🌅 Amanecer: {amanecer}")
     if atardecer != "?":
@@ -417,17 +431,17 @@ def clima(ciudad, now):
         meteo = obtener_meteo(lat, lon, tz)
         # now se compara contra horas locales de la zona pedida
         bloques, max_lluvia, amanecer, atardecer = _datos_clima(meteo, now)
-        lineas = [f"🌤️ Hoy en {ciudad}"]
+        lineas = [f"🌤️ Pronóstico — {ciudad}"]
         for hhmm, temp, prob in bloques:
             prob_s = f"{prob:.0f}%" if isinstance(prob, (int, float)) else "—"
             lineas.append(f"   {hhmm}  {temp:.0f}°C  💧{prob_s}")
-        lineas.append(f"   Probabilidad máxima de lluvia: {max_lluvia:.0f}%")
+        lineas.append(f"   Probabilidad máxima de lluvia (próx. 24 h): {max_lluvia:.0f}%")
         if amanecer != "?" or atardecer != "?":
             lineas.append(f"   🌅 Amanecer: {amanecer}  ·  🌇 Atardecer: {atardecer}")
         return lineas, clima_html_fragment(bloques, max_lluvia, amanecer, atardecer)
     except Exception:
         return (
-            [f"🌤️ Hoy en {ciudad}", "   ⚠ Clima no disponible"],
+            [f"🌤️ Pronóstico — {ciudad}", "   ⚠ Clima no disponible"],
             '<div style="color:#b00020;">⚠ Clima no disponible</div>',
         )
 
@@ -531,7 +545,7 @@ def main():
     ap = argparse.ArgumentParser(description="Digest diario por correo (heartbeat).")
     ap.add_argument("--to", required=True, help="destinatario(s): correo o nombre de la libreta")
     ap.add_argument("--city", default="Madrid", help="ciudad para el clima (default: Madrid)")
-    ap.add_argument("--n", default="2", help="titulares por medio 1-5 (default: 2)")
+    ap.add_argument("--n", default="5", help="titulares por medio 1-5 (default: 5)")
     ap.add_argument("--config", default="", help="id de credencial SMTP (opcional)")
     ap.add_argument("--dry-run", action="store_true", help="imprimir sin enviar")
     args = ap.parse_args()

@@ -11,6 +11,12 @@ agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
   4 seleccionados: **El País** (ES), **BBC Mundo** (internacional),
   **Ars Technica** (tecnología) y **Krebs on Security** (ciberseguridad).
   Manifest y README actualizados.
+- `daily_digest.py`: `--n` (titulares por medio) sube de 2 a **5** por
+  defecto (script y manifest).
+- `daily_digest.py` (clima): `forecast_days` 1 → **5**; las franjas de 3 h
+  ya no se quedan vacías por la noche — las de mañana/luego llevan
+  etiqueta («mañana 06:00», «vie 09:00»); la «prob. máx. de lluvia» pasa a
+  calcularse sobre las **próximas 24 h**. README actualizado.
 
 ## Sesión — 2026-12-16 · Refactor: `changelog_summary.py` pasa de Ollama a Unsloth Studio
 

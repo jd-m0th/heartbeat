@@ -38,7 +38,7 @@ jobs:
                 sh -s -- -y --profile minimal --default-toolchain stable &&
               . "$CARGO_HOME/env" &&
               cargo build --release &&
-              cp target/release/heartbeat /src/heartbeat-linux-ARCH'
+              cp target/release/heartbeat "/src/heartbeat-linux-$ARCH"'
         env:
           ARCH: ${{ matrix.arch }}
       - name: Stage asset

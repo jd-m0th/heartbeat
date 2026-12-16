@@ -1951,6 +1951,7 @@ async fn smtp_send(input: web::Json<SmtpSendInput>, store: SmtpStoreData) -> imp
     match sent {
         Ok(Ok(server_resp)) => HttpResponse::Ok().json(serde_json::json!({
             "success": true,
+            "attachments_sent": attachments.len(),
             "message": format!("Email sent to {} (server accepted after DATA: {}){}", to, server_resp, plaintext_tls_warning(tls)),
         })),
         Ok(Err(e)) => smtp_err(actix_web::http::StatusCode::BAD_GATEWAY, format!("SMTP send failed: {}", e)),

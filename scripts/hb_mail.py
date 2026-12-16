@@ -95,7 +95,18 @@ def send_mail(to, subject="", body="", config_id=None, html=None, attachments=No
                              "data_base64": base64.b64encode(data).decode("ascii")})
             payload["attachments"] = atts
         d = _request("POST", "/api/smtp/send", payload)
-        return bool(d.get("success")), d.get("message") or ("ok" if d.get("success") else "respuesta vacía")
+        ok = bool(d.get("success"))
+        msg = d.get("message") or ("ok" if ok else "respuesta vacía")
+        if ok and attachments:
+            # Salvaguarda: un servidor viejo ignora `attachments` en silencio y
+            # responde success sin adjuntar nada. Exigimos confirmación.
+            n = d.get("attachments_sent")
+            if n != len(attachments):
+                return False, ("el servidor NO confirmó los adjuntos "
+                               "(attachments_sent=%s, esperados=%d) — ¿servidor "
+                               "con un binario sin soporte de adjuntos? NO se "
+                               "borrará nada local." % (n, len(attachments)))
+        return ok, msg
     except RuntimeError as e:
         return False, str(e)
 

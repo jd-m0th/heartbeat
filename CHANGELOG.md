@@ -1,4 +1,3 @@
-- Nuevo script `log_backup_mail.py` (pestaña Tareas): envía los logs como adjuntos gzip vía `/api/smtp/send` (ahora con `attachments`, multipart/mixed, límite 30 MB por ruta) y, si el envío es correcto, trunca en sitio el log activo (`heartbeat.log`, abierto en O_APPEND: el servidor no se detiene) o borra el resto. `hb_mail.py` acepta `attachments`/`--attach`.
 # Changelog
 
 Cambios notables del proyecto Heartbeat. Formato inspirado en
@@ -6,6 +5,9 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
 ## Sesión — 2026-12-16 · Distribución sin compilar: Releases + binario autocontenido
+
+- Nuevo script `log_backup_mail.py` (pestaña Tareas): envía los logs como adjuntos gzip vía `/api/smtp/send` (ahora con `attachments`, multipart/mixed, límite 30 MB por ruta) y, si el envío es correcto, trunca en sitio el log activo (`heartbeat.log`, abierto en O_APPEND: el servidor no se detiene) o borra el resto. `hb_mail.py` acepta `attachments`/`--attach`.
+- Salvaguarda de adjuntos: `/api/smtp/send` responde `attachments_sent: N` y `hb_mail.send_mail` exige que coincida con lo enviado antes de dar el correo por bueno (un servidor con binario viejo ignoraba `attachments` en silencio y devolvía success sin adjuntar nada; con este guard, `log_backup_mail.py` ya no borra nadalocal si el servidor no confirma los adjuntos).
 
 - `bin/heartbeatctl` (nuevo, portable): arrancar/parar/restart/status/logs/
   open/build el servidor sin depender de funciones del `.bashrc` ni rutas

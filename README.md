@@ -346,9 +346,9 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
   ese día** leídas de `config/task_*.json`, con su hora), titulares de
   4 medios RSS (El País [ES], BBC Mundo [internacional] y los temáticos
   Ars Technica [tecnología] y Krebs on Security [ciberseguridad]; dedupe),
-  precio BTC/ETH (CoinGecko) y clima (Open-Meteo, en tabla HTML con las
-  próximas 5 franjas de 3 h —incluidas las de mañana— y prob. máx. de
-  lluvia de las próximas 24 h). Params: `--to` (correo o nombre de la
+  precio BTC/ETH (CoinGecko) y clima (Open-Meteo, en tabla HTML titulada
+  «Pronóstico — ciudad» con las próximas 5 franjas de 3 h —incluidas las
+  de mañana— y prob. máx. de lluvia de las próximas 24 h). Params: `--to` (correo o nombre de la
   libreta), `--city` (admite «Ciudad, País», p. ej. «San Diego,
   Venezuela»), `--n` (titulares/medio, def. 5), `--config`; `--dry-run`
   imprime sin enviar. Solo
@@ -390,6 +390,7 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
   claro con la lista si no; 401 indica key ausente/incorrecta). Si está
   descargado pero **no cargado**, lo carga él mismo vía `POST /v1/load`
   (con los ajustes guardados del modelo) y re-verifica antes de generar;
+  ante 409 (generación en curso) reintenta hasta 30 veces cada 60 s.
   `--no-auto-load` (solo CLI) desactiva esto y falla con mensaje claro.
   `--dry-run` (solo CLI) imprime sin enviar. Requiere Unsloth Studio en
   marcha cuando hay novedades; si no responde, exit 1.

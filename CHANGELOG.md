@@ -28,6 +28,8 @@ agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
   ya no se quedan vacías por la noche — las de mañana/luego llevan
   etiqueta («mañana 06:00», «vie 09:00»); la «prob. máx. de lluvia» pasa a
   calcularse sobre las **próximas 24 h**. README actualizado.
+- `daily_digest.py` (clima): la tabla HTML lleva ahora el título
+  «Pronóstico — ciudad» (antes solo el texto plano indicaba la ciudad).
 
 ## Sesión — 2026-12-16 · Refactor: `changelog_summary.py` pasa de Ollama a Unsloth Studio
 

@@ -25,6 +25,7 @@ Admite varios destinatarios separados por coma o punto y coma (máx 20).
 Códigos de salida: 0 = enviado, 1 = error (mensaje en stderr/stdout).
 """
 import argparse
+import base64
 import json
 import os
 import sys
@@ -72,10 +73,12 @@ def default_config_id():
     return configs[0]["id"]
 
 
-def send_mail(to, subject="", body="", config_id=None, html=None):
+def send_mail(to, subject="", body="", config_id=None, html=None, attachments=None):
     """Envía UN correo (to puede ser una lista separada por ',' o ';').
     `html` (opcional): versión HTML del mensaje — el servidor la envía como
     multipart/alternative con `body` como fallback de texto plano.
+    `attachments` (opcional): lista de rutas de archivos locales; se envían
+    como adjuntos (multipart/mixed, máx 10 archivos, 8 MB c/u, 20 MB total).
     Devuelve (ok: bool, message: str)."""
     try:
         if config_id is None:
@@ -83,6 +86,14 @@ def send_mail(to, subject="", body="", config_id=None, html=None):
         payload = {"config_id": config_id, "to": to, "subject": subject, "body": body}
         if html:
             payload["html"] = html
+        if attachments:
+            atts = []
+            for path in attachments:
+                with open(path, "rb") as f:
+                    data = f.read()
+                atts.append({"filename": os.path.basename(path),
+                             "data_base64": base64.b64encode(data).decode("ascii")})
+            payload["attachments"] = atts
         d = _request("POST", "/api/smtp/send", payload)
         return bool(d.get("success")), d.get("message") or ("ok" if d.get("success") else "respuesta vacía")
     except RuntimeError as e:
@@ -96,12 +107,13 @@ def main():
     p.add_argument("--body", default="", help="cuerpo del mensaje")
     p.add_argument("--config", default=None, help="id de credencial guardada (por defecto, la primera con contraseña)")
     p.add_argument("--html-file", default=None, help="archivo con la versión HTML (multipart/alternative)")
+    p.add_argument("--attach", action="append", default=[], help="archivo adjunto (repetible)")
     a = p.parse_args()
     html_body = None
     if a.html_file:
         with open(a.html_file, encoding="utf-8") as f:
             html_body = f.read()
-    ok, msg = send_mail(a.to, a.subject, a.body, a.config, html=html_body)
+    ok, msg = send_mail(a.to, a.subject, a.body, a.config, html=html_body, attachments=a.attach or None)
     print(("✓ " if ok else "✗ ") + msg)
     sys.exit(0 if ok else 1)
 

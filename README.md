@@ -523,3 +523,4 @@ Pruebas (verificadas el 2026-12-15):
     cargo test                   # 32/32 en verde (unitarias de smtp, pipeline,
                                  # action-log, tareas y catch-up/fase anclada)
                                  # + integracion; probe en vivo: logs/probe_catch_up.py
+| `log_backup_mail.py` | Envía los logs de `logs/` como adjuntos (.gz) y los vacía/borra localmente si el envío sale bien; no detiene el heartbeat | `scripts/log_backup_mail.py --to <email>` |

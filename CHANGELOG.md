@@ -1,3 +1,4 @@
+- Nuevo script `log_backup_mail.py` (pestaña Tareas): envía los logs como adjuntos gzip vía `/api/smtp/send` (ahora con `attachments`, multipart/mixed, límite 30 MB por ruta) y, si el envío es correcto, trunca en sitio el log activo (`heartbeat.log`, abierto en O_APPEND: el servidor no se detiene) o borra el resto. `hb_mail.py` acepta `attachments`/`--attach`.
 # Changelog
 
 Cambios notables del proyecto Heartbeat. Formato inspirado en

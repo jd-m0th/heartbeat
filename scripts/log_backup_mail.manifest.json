@@ -1,0 +1,8 @@
+{"label": "Backup de logs por correo",
+ "description": "Envia los logs de logs/ como adjuntos (.gz) por correo y, si el envio sale bien, los vacia (log activo) o borra (resto). No detiene el heartbeat en marcha.",
+ "params": [
+  {"name": "to", "label": "Destinatario(s)", "type": "select", "options_from": "contacts", "required": true},
+  {"name": "config", "label": "ID de credencial SMTP (vacio = por defecto)", "type": "text", "required": false, "default": ""},
+  {"name": "pattern", "label": "Patron de archivos en logs/", "type": "text", "required": false, "default": "*.log"},
+  {"name": "dry_run", "label": "Simular (sin enviar ni borrar)", "type": "select", "options": ["no", "yes"], "required": false, "default": "no"}
+ ]}

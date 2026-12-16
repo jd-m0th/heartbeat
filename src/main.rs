@@ -1722,8 +1722,17 @@ struct TaskParamInput {
     value: String,
 }
 
+#[derive(Deserialize, Clone)]
+struct SmtpAttachmentInput {
+    filename: String,
+    data_base64: String,
+}
+
 #[derive(Deserialize)]
 struct SmtpSendInput {
+    /// Optional attachments (local API/scripts). Content in standard base64.
+    #[serde(default)]
+    attachments: Vec<SmtpAttachmentInput>,
     config_id: String,
     to: String,
     #[serde(default)]
@@ -1869,9 +1878,41 @@ async fn smtp_send(input: web::Json<SmtpSendInput>, store: SmtpStoreData) -> imp
     if let Err(msg) = smtp::validate_recipient_list(&input.to) {
         return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, msg);
     }
-    // actix caps payloads at 256 KiB anyway; keep an explicit bound here too.
     if input.subject.len() > 1000 || input.body.len() > 1_000_000 || input.html.len() > 1_000_000 {
         return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, "subject/body/html too large".to_string());
+    }
+    // Attachments: validate count, filename and decoded size bounds.
+    if input.attachments.len() > 10 {
+        return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, "too many attachments (max 10)".to_string());
+    }
+    let mut attachments: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut total_att: usize = 0;
+    for a in &input.attachments {
+        let name: String = a
+            .filename
+            .chars()
+            .rev()
+            .take_while(|c| *c != '/' && *c != '\\')
+            .collect::<String>()
+            .chars()
+            .rev()
+            .filter(|c| *c != '"' && !c.is_control())
+            .collect();
+        if name.is_empty() || name.len() > 100 {
+            return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, "invalid attachment filename".to_string());
+        }
+        let data = match smtp::base64_decode(&a.data_base64) {
+            Ok(d) => d,
+            Err(_) => return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, "attachment not valid base64".to_string()),
+        };
+        if data.len() > 8 * 1024 * 1024 {
+            return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, "attachment too large (max 8 MB each)".to_string());
+        }
+        total_att += data.len();
+        if total_att > 20 * 1024 * 1024 {
+            return smtp_err(actix_web::http::StatusCode::BAD_REQUEST, "attachments exceed 20 MB total".to_string());
+        }
+        attachments.push((name, data));
     }
 
     // Snapshot config + secret under the lock, send OFF the lock.
@@ -1901,8 +1942,9 @@ async fn smtp_send(input: web::Json<SmtpSendInput>, store: SmtpStoreData) -> imp
         // Clone for the blocking closure; the originals feed the response.
         let (t, s, b, p) = (to.clone(), subject.clone(), body.clone(), password.clone());
         let h = html.clone();
+        let att = attachments.clone();
         task::spawn_blocking(move || {
-            smtp::send_smtp_email(&host, port, &username, &p, tls, &t, &s, &b, if h.is_empty() { None } else { Some(&h) })
+            smtp::send_smtp_email_with(&host, port, &username, &p, tls, &t, &s, &b, if h.is_empty() { None } else { Some(&h) }, &att)
         }).await
     };
 
@@ -2733,7 +2775,12 @@ async fn main() -> std::io::Result<()> {
             .route("/api/smtp/configs", web::post().to(smtp_add))
             .route("/api/smtp/configs/{config_id}", web::delete().to(smtp_delete))
             .route("/api/smtp/configs/{config_id}/password", web::post().to(smtp_set_password))
-            .route("/api/smtp/send", web::post().to(smtp_send))
+            .service(
+                web::resource("/api/smtp/send")
+                    // Attachments arrive base64-encoded: allow bigger bodies on this route only.
+                    .app_data(web::JsonConfig::default().limit(30 * 1024 * 1024))
+                    .route(web::post().to(smtp_send)),
+            )
             // Address book (libreta de contactos) para destinatarios de tareas
             .route("/api/contacts", web::get().to(contacts_list))
             .route("/api/contacts", web::post().to(contacts_add))

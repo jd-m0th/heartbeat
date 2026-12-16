@@ -543,6 +543,41 @@ pub fn base64_encode(input: &[u8]) -> String {
     out
 }
 
+/// Minimal standard base64 decoder (RFC 4648). Used for attachment content
+/// received from the local API (clients send it pre-encoded). Whitespace and
+/// newlines are ignored; padding is optional.
+pub fn base64_decode(input: &str) -> Result<Vec<u8>, String> {
+    fn val(c: u8) -> Result<u32, String> {
+        match c {
+            b'A'..=b'Z' => Ok((c - b'A') as u32),
+            b'a'..=b'z' => Ok((c - b'a') as u32 + 26),
+            b'0'..=b'9' => Ok((c - b'0') as u32 + 52),
+            b'+' => Ok(62),
+            b'/' => Ok(63),
+            _ => Err("invalid base64 character".to_string()),
+        }
+    }
+    let bytes: Vec<u8> = input
+        .bytes()
+        .filter(|b| !b.is_ascii_whitespace())
+        .collect();
+    let mut out = Vec::with_capacity(bytes.len() / 4 * 3 + 3);
+    let mut acc: u32 = 0;
+    let mut nbits: u32 = 0;
+    for &b in &bytes {
+        if b == b'=' {
+            break;
+        }
+        acc = (acc << 6) | val(b)?;
+        nbits += 6;
+        if nbits >= 8 {
+            nbits -= 8;
+            out.push((acc >> nbits) as u8);
+        }
+    }
+    Ok(out)
+}
+
 /// base64 with RFC 2045 line wrapping (<=76 chars per line, CRLF endings).
 fn b64_wrapped(encoded: &str) -> String {
     let mut out = String::new();
@@ -589,6 +624,52 @@ pub fn build_multipart_message(
     msg
 }
 
+/// Build a multipart/mixed RFC 5322 message: plain-text body plus file
+/// attachments, each base64-encoded with RFC 2045 line wrapping. Used by
+/// /api/smtp/send when `attachments` is present.
+pub fn build_mixed_message(
+    from: &str,
+    to: &str,
+    subject: &str,
+    text_body: &str,
+    attachments: &[(String, Vec<u8>)],
+) -> String {
+    let boundary = format!("--heartbeat_mixed_{}", now_nanos());
+    let from_clean: String = from.chars().filter(|c| !c.is_control()).collect();
+    let mut msg = String::new();
+    msg.push_str(&format!("From: {}\r\n", from_clean.trim()));
+    msg.push_str(&format!("To: {}\r\n", to));
+    msg.push_str(&format!("Subject: {}\r\n", sanitize_subject(subject)));
+    msg.push_str(&format!("Date: {}\r\n", rfc5322_now()));
+    msg.push_str(&format!("Message-ID: <{}.heartbeat@localhost>\r\n", now_nanos()));
+    msg.push_str("MIME-Version: 1.0\r\n");
+    msg.push_str(&format!("Content-Type: multipart/mixed; boundary=\"{}\"\r\n", boundary));
+    msg.push_str("\r\n");
+    msg.push_str(&format!("--{}\r\n", boundary));
+    msg.push_str("Content-Type: text/plain; charset=utf-8\r\n");
+    msg.push_str("Content-Transfer-Encoding: base64\r\n\r\n");
+    msg.push_str(&b64_wrapped(&base64_encode(text_body.as_bytes())));
+    for (filename, data) in attachments {
+        // Keep only the basename and strip quotes/control chars/path seps.
+        let safe: String = filename
+            .chars()
+            .rev()
+            .take_while(|c| *c != '/' && *c != '\\')
+            .collect::<String>()
+            .chars()
+            .rev()
+            .filter(|c| *c != '"' && !c.is_control())
+            .collect();
+        msg.push_str(&format!("--{}\r\n", boundary));
+        msg.push_str(&format!("Content-Type: application/octet-stream; name=\"{}\"\r\n", safe));
+        msg.push_str(&format!("Content-Disposition: attachment; filename=\"{}\"\r\n", safe));
+        msg.push_str("Content-Transfer-Encoding: base64\r\n\r\n");
+        msg.push_str(&b64_wrapped(&base64_encode(data)));
+    }
+    msg.push_str(&format!("--{}--\r\n", boundary));
+    msg
+}
+
 /// Send one plain-text email using the given SMTP credentials.
 ///
 /// This is the reusable entry point for the planned "notify by email when a
@@ -608,6 +689,24 @@ pub fn send_smtp_email(
     subject: &str,
     body: &str,
     html: Option<&str>,
+) -> Result<String, String> {
+    send_smtp_email_with(host, port, username, password, tls, to, subject, body, html, &[])
+}
+
+/// Same as `send_smtp_email` plus optional file attachments (name + raw
+/// bytes). With attachments the message is multipart/mixed.
+#[allow(clippy::too_many_arguments)]
+pub fn send_smtp_email_with(
+    host: &str,
+    port: u16,
+    username: &str,
+    password: &str,
+    tls: bool,
+    to: &str,
+    subject: &str,
+    body: &str,
+    html: Option<&str>,
+    attachments: &[(String, Vec<u8>)],
 ) -> Result<String, String> {
     // `to` is either a single address or a comma/semicolon-separated list;
     // every element is re-validated here so a hand-edited task file cannot
@@ -631,9 +730,13 @@ pub fn send_smtp_email(
     // Write the message raw (the server only replies once it sees the
     // terminating dot), then end DATA with a lone-dot line (RFC 5321 4.1.1).
     // With `html` present the message is multipart/alternative (text + HTML).
-    let message = match html {
-        Some(h) if !h.is_empty() => build_multipart_message(username, &to_header, subject, body, h),
-        _ => build_message(username, &to_header, subject, body),
+    let message = if !attachments.is_empty() {
+        build_mixed_message(username, &to_header, subject, body, attachments)
+    } else {
+        match html {
+            Some(h) if !h.is_empty() => build_multipart_message(username, &to_header, subject, body, h),
+            _ => build_message(username, &to_header, subject, body),
+        }
     };
     stream
         .write_all(message.as_bytes())

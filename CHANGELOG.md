@@ -10,8 +10,10 @@ agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
   en Unsloth Studio, el script lo carga él mismo vía `POST /v1/load`
   (`use_saved_settings`, timeout 900 s) y re-verifica vía `/v1/models`
   antes de pedir el resumen — antes esto terminaba en un HTTP 400 críptico.
-  Nuevo flag `--no-auto-load` (solo CLI) para el comportamiento anterior
-  (fallar con mensaje claro). Probado en frío: carga 46 s + resumen 18 s.
+  Si Studio responde 409 (generación en curso), reintenta hasta 30 veces
+  cada 60 s antes de fallar. Nuevo flag `--no-auto-load` (solo CLI) para
+  el comportamiento anterior (fallar con mensaje claro). Probado en frío:
+  carga 46 s + resumen 18 s.
 
 ## Sesión — 2026-12-16 · Digest: nuevas fuentes de titulares
 

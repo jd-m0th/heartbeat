@@ -42,6 +42,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_PROMPT_CHARS = 12000   # límite de changelog enviado al modelo
 LLM_TIMEOUT = 600          # sg — carga en frío + generación puede tardar
 LOAD_TIMEOUT = 900         # sg — máximo esperando a POST /v1/load
+LOAD_RETRIES = 30          # reintentos ante 409 (Studio ocupado generando)
+LOAD_RETRY_WAIT = 60       # sg entre reintentos de carga
 MAX_TOKENS = 2048          # límite conservador de generación por respuesta
 
 
@@ -133,23 +135,34 @@ def unsloth_load_model(base_url, model, api_key):
     print("changelog_summary: modelo '%s' no cargado; pidiendo carga a "
           "Unsloth Studio (puede tardar varios minutos)..." % model,
           file=sys.stderr)
-    try:
-        _request_json(base_url.rstrip("/") + "/load", payload,
-                      timeout=LOAD_TIMEOUT, api_key=api_key)
-    except urllib.error.HTTPError as e:
-        detalle = ""
+    for intento in range(1, LOAD_RETRIES + 1):
         try:
-            detalle = e.read().decode("utf-8", "replace")[:200].strip()
-        except Exception:
-            pass
-        if e.code == 409:
-            fail("Unsloth Studio ocupado: hay una generación en curso y no "
-                 "puede cargar '%s' ahora (HTTP 409)%s" % (model, detalle))
-        fail("Unsloth Studio no pudo cargar '%s' (HTTP %s)%s"
-             % (model, e.code, (" — " + detalle) if detalle else ""))
-    except (urllib.error.URLError, OSError) as e:
-        fail("error cargando '%s' en Unsloth Studio (timeout %ds?): %s"
-             % (model, LOAD_TIMEOUT, e))
+            _request_json(base_url.rstrip("/") + "/load", payload,
+                          timeout=LOAD_TIMEOUT, api_key=api_key)
+            return
+        except urllib.error.HTTPError as e:
+            detalle = ""
+            try:
+                detalle = e.read().decode("utf-8", "replace")[:200].strip()
+            except Exception:
+                pass
+            if e.code == 409 and intento < LOAD_RETRIES:
+                # Studio ocupado generando: reintentar cada LOAD_RETRY_WAIT s
+                print("changelog_summary: Studio ocupado (409); reintento %d/%d "
+                      "en %ds..." % (intento, LOAD_RETRIES, LOAD_RETRY_WAIT),
+                      file=sys.stderr)
+                time.sleep(LOAD_RETRY_WAIT)
+                continue
+            if e.code == 409:
+                fail("Unsloth Studio sigue ocupado tras %d intentos (60s cada "
+                     "uno): hay una generación en curso y no puede cargar '%s'"
+                     "%s" % (LOAD_RETRIES, model,
+                             (" — " + detalle) if detalle else ""))
+            fail("Unsloth Studio no pudo cargar '%s' (HTTP %s)%s"
+                 % (model, e.code, (" — " + detalle) if detalle else ""))
+        except (urllib.error.URLError, OSError) as e:
+            fail("error cargando '%s' en Unsloth Studio (timeout %ds?): %s"
+                 % (model, LOAD_TIMEOUT, e))
 
 
 def unsloth_check(base_url, model, api_key, auto_load=True):

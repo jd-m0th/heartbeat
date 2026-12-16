@@ -384,9 +384,17 @@ def _celda(txt, first=False):
     return f'<td style="padding:7px 12px;{borde}">{txt}</td>'
 
 
-def clima_html_fragment(bloques, max_lluvia, amanecer, atardecer):
+def clima_html_fragment(ciudad, bloques, max_lluvia, amanecer, atardecer):
     """Tabla de franjas horarias + resumen (los clientes de correo renders
-    mejor <table> que <pre>: nada de 'texto citado')."""
+    mejor <table> que <pre>: nada de 'texto citado'). La ciudad va como
+    fila TÍTULO dentro de la tabla para que se vea el pronóstico de qué
+    ciudad sea, sin depender de ningún <div> suelto."""
+    titulo = (
+        '<tr><td colspan="3" style="padding:8px 12px;background:#f2f4fa;'
+        'font-weight:bold;font-size:14px;color:#0f3460;">'
+        + "🌤️ Pronóstico — " + html_mod.escape(str(ciudad), quote=True)
+        + "</td></tr>"
+    )
     filas = []
     for hhmm, temp, prob in bloques:
         prob_s = f"{prob:.0f}%" if isinstance(prob, (int, float)) else "—"
@@ -398,7 +406,8 @@ def clima_html_fragment(bloques, max_lluvia, amanecer, atardecer):
             + "</tr>"
         )
     cab = (
-        '<tr style="background:#0f3460;color:#fff;">'
+        titulo
+        + '<tr style="background:#0f3460;color:#fff;">'
         '<th style="padding:7px 12px;text-align:left;">Hora</th>'
         '<th style="padding:7px 12px;text-align:left;">Temp</th>'
         '<th style="padding:7px 12px;text-align:left;">Lluvia</th>'
@@ -420,8 +429,10 @@ def clima_html_fragment(bloques, max_lluvia, amanecer, atardecer):
             '<table style="border-collapse:collapse;width:100%;font-size:14px;background:#fff;">'
             + cab + "".join(filas) + pie_fila + "</table>"
         )
-    return ('<div style="color:#888;">Sin datos horarios</div>' if not pie
-            else '<div style="font-size:13px;color:#555;">' + " · ".join(pie) + "</div>")
+    # Sin franjas: al menos el título con la ciudad + el resumen
+    return ('<div style="font-size:13px;color:#555;">🌤️ Pronóstico — '
+            + html_mod.escape(str(ciudad), quote=True) + " · "
+            + " · ".join(pie) + "</div>")
 
 
 def clima(ciudad, now):
@@ -438,7 +449,7 @@ def clima(ciudad, now):
         lineas.append(f"   Probabilidad máxima de lluvia (próx. 24 h): {max_lluvia:.0f}%")
         if amanecer != "?" or atardecer != "?":
             lineas.append(f"   🌅 Amanecer: {amanecer}  ·  🌇 Atardecer: {atardecer}")
-        return lineas, clima_html_fragment(bloques, max_lluvia, amanecer, atardecer)
+        return lineas, clima_html_fragment(ciudad, bloques, max_lluvia, amanecer, atardecer)
     except Exception:
         return (
             [f"🌤️ Pronóstico — {ciudad}", "   ⚠ Clima no disponible"],

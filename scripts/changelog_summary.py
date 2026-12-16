@@ -16,7 +16,7 @@ stdout); exit != 0 = fallo (detalle en stderr). Sin interactividad.
 
 CLI:
   python3 scripts/changelog_summary.py --to correo [--model M] [--url U]
-      [--entries N] [--config ID] [--file RUTA] [--dry-run]
+      [--entries N] [--config ID] [--file RUTA] [--dry-run] [--no-auto-load]
 
 API key: variable de entorno UNSLOTH_API_KEY, o fichero
 config/unsloth_api_key si la variable no existe (nunca en stdout).
@@ -41,6 +41,7 @@ from hb_mail import send_mail  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_PROMPT_CHARS = 12000   # límite de changelog enviado al modelo
 LLM_TIMEOUT = 600          # sg — carga en frío + generación puede tardar
+LOAD_TIMEOUT = 900         # sg — máximo esperando a POST /v1/load
 MAX_TOKENS = 2048          # límite conservador de generación por respuesta
 
 
@@ -124,8 +125,37 @@ def _request_json(url, payload=None, timeout=60, api_key=""):
         return json.load(r)
 
 
-def unsloth_check(base_url, model, api_key):
-    """Comprueba conectividad, autenticación y que el modelo está disponible."""
+def unsloth_load_model(base_url, model, api_key):
+    """Carga el modelo en Unsloth Studio (POST /v1/load). La petición
+    bloquea hasta que el modelo está listo. Devuelve los segundos que
+    tardó; falla de forma controlada si Studio no puede cargarlo."""
+    payload = {"model_path": model, "use_saved_settings": True}
+    print("changelog_summary: modelo '%s' no cargado; pidiendo carga a "
+          "Unsloth Studio (puede tardar varios minutos)..." % model,
+          file=sys.stderr)
+    try:
+        _request_json(base_url.rstrip("/") + "/load", payload,
+                      timeout=LOAD_TIMEOUT, api_key=api_key)
+    except urllib.error.HTTPError as e:
+        detalle = ""
+        try:
+            detalle = e.read().decode("utf-8", "replace")[:200].strip()
+        except Exception:
+            pass
+        if e.code == 409:
+            fail("Unsloth Studio ocupado: hay una generación en curso y no "
+                 "puede cargar '%s' ahora (HTTP 409)%s" % (model, detalle))
+        fail("Unsloth Studio no pudo cargar '%s' (HTTP %s)%s"
+             % (model, e.code, (" — " + detalle) if detalle else ""))
+    except (urllib.error.URLError, OSError) as e:
+        fail("error cargando '%s' en Unsloth Studio (timeout %ds?): %s"
+             % (model, LOAD_TIMEOUT, e))
+
+
+def unsloth_check(base_url, model, api_key, auto_load=True):
+    """Comprueba conectividad, autenticación y que el modelo está disponible.
+    Si está descargado pero no cargado y auto_load, lo carga vía POST
+    /v1/load antes de devolver el control."""
     try:
         d = _request_json(base_url.rstrip("/") + "/models",
                           timeout=10, api_key=api_key)
@@ -146,10 +176,25 @@ def unsloth_check(base_url, model, api_key):
     # pedido está CARGADO (si no, chat/completions responde 400)
     cargados = [m.get("id", "") for m in models if m.get("loaded")]
     if not any(m.get("id") == model and m.get("loaded") for m in models):
-        fail("modelo '%s' descargado pero NO cargado en Unsloth Studio "
-             "(cargado ahora: %s). Cárgalo en Studio o pasa --model %s"
-             % (model, ", ".join(cargados) or "ninguno",
-                cargados[0] if cargados else "<id-del-modelo-cargado>"))
+        if not auto_load:
+            fail("modelo '%s' descargado pero NO cargado en Unsloth Studio "
+                 "(cargado ahora: %s). Cárgalo en Studio, quita "
+                 "--no-auto-load o pasa --model %s"
+                 % (model, ", ".join(cargados) or "ninguno",
+                    cargados[0] if cargados else "<id-del-modelo-cargado>"))
+        t0 = time.time()
+        unsloth_load_model(base_url, model, api_key)
+        # re-verificar: si tras el POST sigue sin estar cargado, fallar
+        try:
+            d = _request_json(base_url.rstrip("/") + "/models",
+                              timeout=10, api_key=api_key)
+        except (urllib.error.URLError, OSError, ValueError):
+            d = {"data": []}
+        if not any(m.get("id") == model and m.get("loaded")
+                   for m in d.get("data", [])):
+            fail("POST /v1/load terminó pero '%s' sigue sin estar cargado" % model)
+        print("changelog_summary: modelo '%s' cargado en %.1fs"
+              % (model, time.time() - t0), file=sys.stderr)
 
 
 def unsloth_summarize(base_url, model, changelog_text, api_key):
@@ -274,6 +319,9 @@ def main():
                    help="ruta del changelog (por defecto, CHANGELOG.md del proyecto)")
     p.add_argument("--dry-run", action="store_true",
                    help="imprimir el resumen sin enviar correo")
+    p.add_argument("--no-auto-load", action="store_true",
+                   help="no cargar el modelo si está descargado pero sin "
+                        "cargar (por defecto se carga vía POST /v1/load)")
     args = p.parse_args()
 
     try:
@@ -328,7 +376,7 @@ def main():
     if not api_key:
         fail("falta la API key: exporta UNSLOTH_API_KEY o crea "
              "config/unsloth_api_key")
-    unsloth_check(args.url, args.model, api_key)
+    unsloth_check(args.url, args.model, api_key, auto_load=not args.no_auto_load)
     t0 = time.time()
     summary = unsloth_summarize(args.url, args.model, changelog_text, api_key)
     print("changelog_summary: resumen generado en %.1fs" % (time.time() - t0),

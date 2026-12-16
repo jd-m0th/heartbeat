@@ -4,6 +4,15 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## Sesión — 2026-12-16 · Digest y changelog_summary: fuentes, clima y carga automática
+
+- `changelog_summary.py`: si el modelo está descargado pero **no cargado**
+  en Unsloth Studio, el script lo carga él mismo vía `POST /v1/load`
+  (`use_saved_settings`, timeout 900 s) y re-verifica vía `/v1/models`
+  antes de pedir el resumen — antes esto terminaba en un HTTP 400 críptico.
+  Nuevo flag `--no-auto-load` (solo CLI) para el comportamiento anterior
+  (fallar con mensaje claro). Probado en frío: carga 46 s + resumen 18 s.
+
 ## Sesión — 2026-12-16 · Digest: nuevas fuentes de titulares
 
 - `scripts/daily_digest.py`: la lista `FEEDS` pasa de 6 medios españoles de

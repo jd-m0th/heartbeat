@@ -387,7 +387,10 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
   `--config` (credencial SMTP). La API key se lee de `UNSLOTH_API_KEY`
   o del fichero `config/unsloth_api_key` (nunca se imprime). Comprueba
   que el modelo está disponible en `/v1/models` antes de generar (error
-  claro con la lista si no; 401 indica key ausente/incorrecta).
+  claro con la lista si no; 401 indica key ausente/incorrecta). Si está
+  descargado pero **no cargado**, lo carga él mismo vía `POST /v1/load`
+  (con los ajustes guardados del modelo) y re-verifica antes de generar;
+  `--no-auto-load` (solo CLI) desactiva esto y falla con mensaje claro.
   `--dry-run` (solo CLI) imprime sin enviar. Requiere Unsloth Studio en
   marcha cuando hay novedades; si no responde, exit 1.
 - Los one-shots (timer/datetime) se disparan una sola vez y quedan

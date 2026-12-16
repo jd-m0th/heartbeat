@@ -971,6 +971,9 @@ en vivo (probes en `logs/probe5.py` y siguientes):
   token injectado). Servidor relanzado vía `init-heartbeat` (PID en
   logs/heartbeat.pid).
 
+## v0.1.1 (2026-12-16)
+- Nuevo asset `heartbeat-linux-armv7` (ARMv7 32 bits, glibc >= 2.31): Raspberry Pi 2 con Pi OS 32-bit. Compilado via QEMU en contenedor arm32v7/ubuntu:20.04.
+
 ## v0.1.0 (2026-12-16)
 - CI de Release: binarios **solo Linux** — x86_64 y **ARM64 (Raspberry Pi 64 bits)** — compilados en contenedores ubuntu:22.04 (glibc >= 2.35: Ubuntu 22.04+, Debian 12, Pi OS Bookworm+). Fuera Windows/macOS.
 - Dashboard HTML embebido en el binario (`include_str!`): en la otra máquina basta descargar el binario y ejecutarlo.

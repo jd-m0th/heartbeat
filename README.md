@@ -59,16 +59,18 @@ al repositorio. El servidor escucha siempre en 127.0.0.1:9876.
 ### Binarios precompilados (GitHub Releases, sin compilar)
 
 Cada tag `v*` dispara el workflow `.github/workflows/release.yml`, que
-compila en GitHub (dentro de contenedores ubuntu:22.04, glibc baseline 2.35)
+compila en GitHub (en contenedores con baseline de glibc viejo)
 y adjunta a la Release:
 
 - `heartbeat-linux-x86_64` — PC/servidor Linux 64 bits
-- `heartbeat-linux-arm64` — **Raspberry Pi 3/4/5 con sistema 64 bits**
-  (Pi OS Bookworm+), y otro ARM64 generico
+- `heartbeat-linux-arm64` — **Raspberry Pi 3/4/5/Zero 2 W con sistema 64 bits**
+  (glibc >= 2.35: Pi OS Bookworm+)
+- `heartbeat-linux-armv7` — **ARMv7 32 bits**: Raspberry Pi 2, Pi 3 con Pi OS
+  32 bits (glibc >= 2.31: Bullseye y Bookworm 32-bit)
 - `heartbeatctl` — script de arranque/parado portable
 
-Requisito en Linux: glibc >= 2.35 (Ubuntu 22.04+, Debian 12, Fedora 36+,
-Pi OS Bookworm+). En la otra maquina solo hace falta descargar y ejecutar:
+Requisitos: glibc >= 2.35 en x86_64/arm64 (Ubuntu 22.04+, Debian 12, Fedora 36+,
+Pi OS 64-bit); glibc >= 2.31 en armv7 (Pi OS 32-bit Bullseye/Bookworm). En la otra maquina solo hace falta descargar y ejecutar:
 
     # Linux x86_64
     curl -L -o heartbeat \
@@ -78,6 +80,11 @@ Pi OS Bookworm+). En la otra maquina solo hace falta descargar y ejecutar:
     # Raspberry Pi 64 bits
     curl -L -o heartbeat \
       https://github.com/jd-m0th/heartbeat/releases/latest/download/heartbeat-linux-arm64
+    chmod +x heartbeat && ./heartbeat
+
+    # Raspberry Pi 2 / Pi 3 con sistema 32 bits
+    curl -L -o heartbeat \
+      https://github.com/jd-m0th/heartbeat/releases/latest/download/heartbeat-linux-armv7
     chmod +x heartbeat && ./heartbeat
 
 El binario lleva el dashboard HTML incrustado (no necesita `src/` a su

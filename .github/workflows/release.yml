@@ -20,17 +20,31 @@ jobs:
         include:
           - runner: ubuntu-latest        # x86_64
             arch: x86_64
-          - runner: ubuntu-24.04-arm     # ARM64 (nativo, para Raspberry Pi 64-bit)
+            image: ubuntu:22.04          # glibc 2.35
+            platform: ''
+            qemu: false
+          - runner: ubuntu-24.04-arm     # ARM64 nativo (Pi 3+ 64-bit)
             arch: arm64
+            image: ubuntu:22.04          # glibc 2.35
+            platform: ''
+            qemu: false
+          - runner: ubuntu-latest        # ARMv7 32-bit (Pi 2/3 32-bit, Pi Zero 2 W)
+            arch: armv7
+            image: arm32v7/ubuntu:20.04  # glibc 2.31: compatible Bullseye y Bookworm 32-bit
+            platform: '--platform linux/arm/v7'
+            qemu: true
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
-      - name: Build (release) en contenedor ubuntu:22.04 (glibc 2.35)
+      - name: Registrar qemu-binfmt (solo armv7)
+        if: matrix.qemu
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static
+      - name: Build (release) en contenedor ${{ matrix.image }}
         run: |
-          docker run --rm \
+          docker run --rm ${{ matrix.platform }} \
             -v "$PWD":/src -w /src \
             -e CARGO_HOME=/src/.cargo -e ARCH \
-            ubuntu:22.04 bash -euc '
+            ${{ matrix.image }} bash -euc '
               apt-get update -qq &&
               apt-get install -y -qq --no-install-recommends \
                 curl ca-certificates build-essential pkg-config libssl-dev &&

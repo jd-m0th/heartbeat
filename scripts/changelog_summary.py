@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Resumen del CHANGELOG por correo (con Ollama).
+"""Resumen del CHANGELOG por correo (con Unsloth Studio API).
 
 Lee CHANGELOG.md del proyecto y comprueba si hay entradas fechadas HOY
 (en los encabezados «##»). Si las hay, toma las N secciones más recientes
-y las resume con un modelo local de Ollama (por defecto ornith-1.5:9b);
-si no las hay, envía un correo corto «Sin cambios hoy» sin llamar al
-modelo. El correo sale vía hb_mail (credencial SMTP del servidor).
+y las resume con el modelo cargado en Unsloth Studio (API local compatible
+con OpenAI en http://127.0.0.1:8888/v1); si no las hay, envía un correo
+corto «Sin cambios hoy» sin llamar al modelo. El correo sale vía hb_mail
+(credencial SMTP del servidor).
+
+La API key se lee de la variable de entorno UNSLOTH_API_KEY o, si no
+existe, del fichero config/unsloth_api_key (no subir a git).
 
 Solo biblioteca estándar. Contrato: exit 0 = éxito (una línea corta en
 stdout); exit != 0 = fallo (detalle en stderr). Sin interactividad.
@@ -13,6 +17,9 @@ stdout); exit != 0 = fallo (detalle en stderr). Sin interactividad.
 CLI:
   python3 scripts/changelog_summary.py --to correo [--model M] [--url U]
       [--entries N] [--config ID] [--file RUTA] [--dry-run]
+
+API key: variable de entorno UNSLOTH_API_KEY, o fichero
+config/unsloth_api_key si la variable no existe (nunca en stdout).
 
 `--dry-run` (solo CLI, no se expone en la UI) imprime el resumen y no
 envía correo ni consume credenciales.
@@ -33,7 +40,8 @@ from hb_mail import send_mail  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_PROMPT_CHARS = 12000   # límite de changelog enviado al modelo
-OLLAMA_TIMEOUT = 600       # sg — carga en frío + generación puede tardar
+LLM_TIMEOUT = 600          # sg — carga en frío + generación puede tardar
+MAX_TOKENS = 2048          # límite conservador de generación por respuesta
 
 
 def fail(msg):
@@ -90,30 +98,52 @@ def sections_to_text(sections):
     return text
 
 
-# ── ollama ────────────────────────────────────────────────────────────────────
+# ── Unsloth Studio API (compatible con OpenAI) ────────────────────────────────
 
-def _post_json(url, payload, timeout):
-    req = urllib.request.Request(
-        url, data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"})
+def get_api_key():
+    """API key desde UNSLOTH_API_KEY o, si no, de config/unsloth_api_key."""
+    key = os.environ.get("UNSLOTH_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        with open(os.path.join(ROOT, "config", "unsloth_api_key"),
+                  encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _request_json(url, payload=None, timeout=60, api_key=""):
+    """GET (payload=None) o POST JSON con Bearer; devuelve dict."""
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = "Bearer %s" % api_key
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(url, data=data, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
 
-def ollama_check_model(base_url, model):
-    """Comprueba que el modelo existe; si no, falla con la lista disponible."""
+def unsloth_check(base_url, model, api_key):
+    """Comprueba conectividad, autenticación y que el modelo está disponible."""
     try:
-        with urllib.request.urlopen(base_url.rstrip("/") + "/api/tags", timeout=10) as r:
-            tags = json.load(r)
+        d = _request_json(base_url.rstrip("/") + "/models",
+                          timeout=10, api_key=api_key)
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            fail("Unsloth Studio rechazó la API key (401). Configura "
+                 "UNSLOTH_API_KEY o config/unsloth_api_key")
+        fail("Unsloth Studio devolvió HTTP %s en /v1/models" % e.code)
     except (urllib.error.URLError, OSError) as e:
-        fail("Ollama inalcanzable en %s (%s). ¿Está arrancado?" % (base_url, e))
-    names = [m.get("name", "") for m in tags.get("models", [])]
-    if model not in names and ("%s:latest" % model) not in names:
-        fail("modelo '%s' no encontrado en Ollama. Disponibles: %s"
+        fail("Unsloth Studio inalcanzable en %s (%s). ¿Está arrancado?"
+             % (base_url, e))
+    names = [m.get("id", "") for m in d.get("data", [])]
+    if model not in names:
+        fail("modelo '%s' no disponible en Unsloth Studio. Cargados: %s"
              % (model, ", ".join(names) or "(ninguno)"))
 
 
-def ollama_summarize(base_url, model, changelog_text):
+def unsloth_summarize(base_url, model, changelog_text, api_key):
     system = ("Eres un asistente técnico que resume changelogs de software en "
               "español. Responde SOLO con el resumen, sin preámbulos ni "
               "comentarios adicionales.")
@@ -123,23 +153,26 @@ def ollama_summarize(base_url, model, changelog_text):
             "con '-'. Agrupa ideas relacionadas, omite detalles menores y no "
             "inventes nada.\n\n" + changelog_text)
     try:
-        d = _post_json(base_url.rstrip("/") + "/api/chat", {
+        d = _request_json(base_url.rstrip("/") + "/chat/completions", {
             "model": model,
-            "stream": False,
-            "keep_alive": "10m",
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
-            "options": {"temperature": 0.3},
-        }, OLLAMA_TIMEOUT)
+            "temperature": 0.3,
+            "max_tokens": MAX_TOKENS,
+        }, timeout=LLM_TIMEOUT, api_key=api_key)
     except urllib.error.HTTPError as e:
-        fail("Ollama devolvió HTTP %s al pedir el resumen (%s)" % (e.code, model))
+        fail("Unsloth Studio devolvió HTTP %s al pedir el resumen (%s)"
+             % (e.code, model))
     except (urllib.error.URLError, OSError) as e:
-        fail("error de red con Ollama: %s" % e)
-    except (ValueError, KeyError) as e:
-        fail("respuesta inesperada de Ollama: %s" % e)
-    summary = ((d.get("message") or {}).get("content") or "").strip()
+        fail("error de red con Unsloth Studio: %s" % e)
+    except (ValueError, KeyError, IndexError) as e:
+        fail("respuesta inesperada de Unsloth Studio: %s" % e)
+    try:
+        summary = (d["choices"][0]["message"].get("content") or "").strip()
+    except (KeyError, IndexError, TypeError):
+        fail("respuesta sin 'choices[0].message.content' de Unsloth Studio")
     if not summary:
-        fail("Ollama devolvió un resumen vacío (modelo %s)" % model)
+        fail("Unsloth Studio devolvió un resumen vacío (modelo %s)" % model)
     return summary
 
 
@@ -211,12 +244,14 @@ def to_html(summary, n, model):
 
 def main():
     p = argparse.ArgumentParser(
-        description="Resume el CHANGELOG con Ollama y lo envía por correo")
+        description="Resume el CHANGELOG con la API de Unsloth Studio y lo "
+                    "envía por correo")
     p.add_argument("--to", required=True,
                    help="destinatario(s) separados por ',' o ';'")
-    p.add_argument("--model", default="ornith-1.5:9b", help="modelo de Ollama")
-    p.add_argument("--url", default="http://localhost:11434",
-                   help="URL del servidor Ollama")
+    p.add_argument("--model", default="unsloth/Qwen4-35B-A3B-GGUF",
+                   help="identificador del modelo en Unsloth Studio")
+    p.add_argument("--url", default="http://127.0.0.1:8888/v1",
+                   help="base URL de la API de Unsloth Studio (OpenAI-compatible)")
     p.add_argument("--entries", default="5",
                    help="nº de entradas más recientes a resumir (1-20)")
     p.add_argument("--config", default=None,
@@ -275,9 +310,13 @@ def main():
     print("changelog_summary: %d secciones, %d chars para el modelo"
           % (len(sections), len(changelog_text)), file=sys.stderr)
 
-    ollama_check_model(args.url, args.model)
+    api_key = get_api_key()
+    if not api_key:
+        fail("falta la API key: exporta UNSLOTH_API_KEY o crea "
+             "config/unsloth_api_key")
+    unsloth_check(args.url, args.model, api_key)
     t0 = time.time()
-    summary = ollama_summarize(args.url, args.model, changelog_text)
+    summary = unsloth_summarize(args.url, args.model, changelog_text, api_key)
     print("changelog_summary: resumen generado en %.1fs" % (time.time() - t0),
           file=sys.stderr)
 

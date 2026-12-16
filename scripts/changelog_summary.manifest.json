@@ -1,6 +1,6 @@
 {
-  "label": "📝 Resumen del CHANGELOG → correo (Ollama)",
-  "description": "Comprueba si el CHANGELOG tiene entradas de hoy: si las hay, resume las N más recientes con Ollama (por defecto ornith-1.5:9b) y envía el resumen por correo; si no, avisa «Sin cambios hoy» sin llamar al modelo. Requiere Ollama en marcha cuando hay novedades.",
+  "label": "📝 Resumen del CHANGELOG → correo (Unsloth Studio)",
+  "description": "Comprueba si el CHANGELOG tiene entradas de hoy: si las hay, resume las N más recientes con el modelo cargado en Unsloth Studio (API compatible con OpenAI, por defecto unsloth/Qwen4-35B-A3B-GGUF) y envía el resumen por correo; si no, avisa «Sin cambios hoy» sin llamar al modelo. Requiere Unsloth Studio en marcha cuando hay novedades y la API key en UNSLOTH_API_KEY o config/unsloth_api_key.",
   "params": [
     {
       "name": "to",
@@ -13,19 +13,19 @@
     },
     {
       "name": "model",
-      "label": "Modelo de Ollama",
+      "label": "Modelo de Unsloth Studio",
       "type": "text",
       "required": false,
-      "default": "ornith-1.5:9b",
-      "placeholder": "ornith-1.5:9b"
+      "default": "unsloth/Qwen4-35B-A3B-GGUF",
+      "placeholder": "unsloth/Qwen4-35B-A3B-GGUF"
     },
     {
       "name": "url",
-      "label": "URL del servidor Ollama",
+      "label": "Base URL de la API de Unsloth Studio",
       "type": "url",
       "required": false,
-      "default": "http://localhost:11434",
-      "placeholder": "http://localhost:11434"
+      "default": "http://127.0.0.1:8888/v1",
+      "placeholder": "http://127.0.0.1:8888/v1"
     },
     {
       "name": "entries",

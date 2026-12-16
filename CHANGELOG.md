@@ -4,6 +4,21 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## Sesión — 2026-12-16 · Refactor: `changelog_summary.py` pasa de Ollama a Unsloth Studio
+
+- `scripts/changelog_summary.py`: el resumen del CHANGELOG ya no usa Ollama
+  sino la API local de **Unsloth Studio** (compatible con OpenAI):
+  `GET /v1/models` (comprobación de modelo, error claro si la key es
+  401) y `POST /v1/chat/completions` (temperature 0.3, max_tokens 2048).
+  Solo stdlib (urllib, sin SDK `openai`, que requeriría pip).
+- Defaults nuevos: modelo `unsloth/Qwen4-35B-A3B-GGUF`, base URL
+  `http://127.0.0.1:8888/v1`. La API key se lee de `UNSLOTH_API_KEY` o del
+  fichero `config/unsloth_api_key` (gitignored); sin key, exit 1 con
+  mensaje claro (nunca se imprime la key).
+- `scripts/changelog_summary.manifest.json`: label/descripción/defaults
+  actualizados a Unsloth Studio.
+- `README.md`: sección del script actualizada.
+
 ## Sesión — 2026-12-16 · Distribución sin compilar: Releases + binario autocontenido
 
 - Nuevo script `log_backup_mail.py` (pestaña Tareas): envía los logs como adjuntos gzip vía `/api/smtp/send` (ahora con `attachments`, multipart/mixed, límite 30 MB por ruta) y, si el envío es correcto, trunca en sitio el log activo (`heartbeat.log`, abierto en O_APPEND: el servidor no se detiene) o borra el resto. `hb_mail.py` acepta `attachments`/`--attach`.

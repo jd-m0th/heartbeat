@@ -370,19 +370,22 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
   estándar; una fuente caída no impide revisar las demás (se avisa en el
   correo y en stdout; si TODAS fallan, exit 1).
 - Script `scripts/changelog_summary.py` — resumen del CHANGELOG por correo
-  **con IA local (Ollama)**: comprueba si `CHANGELOG.md` tiene entradas
-  fechadas **hoy** (en los encabezados `##`); si no las hay, envía un
-  correo corto «Sin cambios hoy» **sin llamar al modelo**. Si las hay,
-  toma las N secciones más recientes (def. 5), las resume con un modelo
-  de Ollama (def. `ornith-1.5:9b`, URL def. `http://localhost:11434`;
-  solo stdlib vía `/api/chat`) y envía el resumen por hb_mail (HTML +
-  texto plano). Params para Tareas: `--to` (desplegable de la libreta;
-  admite nombre o correo, varios separados por ',' o ';'), `--model`,
-  `--url`, `--entries` (1-20), `--config` (credencial SMTP). Comprueba
-  que el modelo existe en `/api/tags` antes de generar (error claro con
-  la lista si no) y mantiene el modelo en memoria 10 min (`keep_alive`).
-  `--dry-run` (solo CLI) imprime sin enviar. Requiere Ollama en marcha
-  cuando hay novedades; si no responde, exit 1.
+  **con IA local (Unsloth Studio)**: comprueba si `CHANGELOG.md` tiene
+  entradas fechadas **hoy** (en los encabezados `##`); si no las hay,
+  envía un correo corto «Sin cambios hoy» **sin llamar al modelo**. Si
+  las hay, toma las N secciones más recientes (def. 5), las resume con
+  el modelo cargado en Unsloth Studio (def. `unsloth/Qwen4-35B-A3B-GGUF`,
+  base URL def. `http://127.0.0.1:8888/v1`; API compatible con OpenAI
+  vía `/v1/models` + `/v1/chat/completions`, solo stdlib con urllib) y
+  envía el resumen por hb_mail (HTML + texto plano). Params para Tareas:
+  `--to` (desplegable de la libreta; admite nombre o correo, varios
+  separados por ',' o ';'), `--model`, `--url`, `--entries` (1-20),
+  `--config` (credencial SMTP). La API key se lee de `UNSLOTH_API_KEY`
+  o del fichero `config/unsloth_api_key` (nunca se imprime). Comprueba
+  que el modelo está disponible en `/v1/models` antes de generar (error
+  claro con la lista si no; 401 indica key ausente/incorrecta).
+  `--dry-run` (solo CLI) imprime sin enviar. Requiere Unsloth Studio en
+  marcha cuando hay novedades; si no responde, exit 1.
 - Los one-shots (timer/datetime) se disparan una sola vez y quedan
   `completed:true`; la identidad de la tarea incluye la planificacion (mismo
   payload+horario actualiza in-place, horarios distintos coexisten).

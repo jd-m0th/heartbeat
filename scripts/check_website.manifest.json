@@ -1,0 +1,14 @@
+{
+  "label": "Verificar estado de un sitio web",
+  "description": "Comprueba que un sitio responde (HTTP 2xx/3xx) y mide la latencia.",
+  "params": [
+    {
+      "name": "url",
+      "label": "URL del sitio",
+      "type": "url",
+      "required": true,
+      "placeholder": "https://ejemplo.com",
+      "default": ""
+    }
+  ]
+}

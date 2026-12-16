@@ -1,0 +1,39 @@
+{
+  "label": "📬 Digest diario (agenda + titulares + cripto + clima)",
+  "description": "Envía por correo un digest personal: saludo con el nombre del contacto, eventos de hoy del calendario, titulares de 6 medios (RSS), precio de BTC/ETH y previsión del día (Open-Meteo). El correo se envía con la credencial SMTP guardada.",
+  "params": [
+    {
+      "name": "to",
+      "label": "Destinatario (de tu libreta de contactos)",
+      "type": "select",
+      "options_from": "contacts",
+      "required": true,
+      "default": "",
+      "placeholder": ""
+    },
+    {
+      "name": "city",
+      "label": "Ciudad para el clima",
+      "type": "text",
+      "required": false,
+      "default": "Madrid",
+      "placeholder": "Madrid"
+    },
+    {
+      "name": "n",
+      "label": "Titulares por medio (1-5)",
+      "type": "text",
+      "required": false,
+      "default": "2",
+      "placeholder": "2"
+    },
+    {
+      "name": "config",
+      "label": "ID de credencial SMTP (vacío = la predeterminada)",
+      "type": "text",
+      "required": false,
+      "default": "",
+      "placeholder": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "label": "Enviar un correo (credencial guardada)",
+  "description": "Envía un correo usando las credenciales SMTP guardadas en el dashboard (vía hb_mail.py + API local; la contraseña nunca sale del servidor). Admite varios destinatarios separados por coma.",
+  "params": [
+    {
+      "name": "to",
+      "label": "Destinatarios (separados por coma)",
+      "type": "text",
+      "required": true,
+      "placeholder": "a@ejemplo.com, b@ejemplo.com",
+      "default": ""
+    },
+    {
+      "name": "subject",
+      "label": "Asunto",
+      "type": "text",
+      "required": false,
+      "placeholder": "",
+      "default": ""
+    },
+    {
+      "name": "body",
+      "label": "Mensaje",
+      "type": "text",
+      "required": false,
+      "placeholder": "",
+      "default": ""
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "label": "📝 Resumen del CHANGELOG → correo (Ollama)",
+  "description": "Comprueba si el CHANGELOG tiene entradas de hoy: si las hay, resume las N más recientes con Ollama (por defecto ornith-1.5:9b) y envía el resumen por correo; si no, avisa «Sin cambios hoy» sin llamar al modelo. Requiere Ollama en marcha cuando hay novedades.",
+  "params": [
+    {
+      "name": "to",
+      "label": "Destinatario (de tu libreta de contactos)",
+      "type": "select",
+      "options_from": "contacts",
+      "required": true,
+      "default": "",
+      "placeholder": ""
+    },
+    {
+      "name": "model",
+      "label": "Modelo de Ollama",
+      "type": "text",
+      "required": false,
+      "default": "ornith-1.5:9b",
+      "placeholder": "ornith-1.5:9b"
+    },
+    {
+      "name": "url",
+      "label": "URL del servidor Ollama",
+      "type": "url",
+      "required": false,
+      "default": "http://localhost:11434",
+      "placeholder": "http://localhost:11434"
+    },
+    {
+      "name": "entries",
+      "label": "Nº de entradas más recientes a resumir (1-20)",
+      "type": "integer",
+      "required": false,
+      "default": "5",
+      "placeholder": "5"
+    },
+    {
+      "name": "config",
+      "label": "ID de credencial SMTP (vacío = la predeterminada)",
+      "type": "text",
+      "required": false,
+      "default": "",
+      "placeholder": ""
+    }
+  ]
+}

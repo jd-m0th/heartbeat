@@ -1,0 +1,26 @@
+# === Compilación de Rust ===
+/target
+
+# === Herramientas y instaladores locales ===
+/rustup-init
+/.cargo
+/.rustup
+/.npm
+/.cache
+/.venv
+
+# === Datos, configuración y estado local (NO subir) ===
+/config
+/logs
+/downloads
+/server.log
+pipeline/logs/
+
+# === Python ===
+__pycache__/
+*.pyc
+
+# === Varios ===
+/.profile
+/FirstInstructions.odt
+/test_triton.py

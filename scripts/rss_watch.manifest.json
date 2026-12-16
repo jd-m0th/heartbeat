@@ -1,0 +1,39 @@
+{
+  "label": "📡 Vigilar RSS/Atom → correo si hay novedades",
+  "description": "Consulta las fuentes de config/rss_watch.json (RSS 2.0 o Atom, se detecta solo) y envía un correo sólo cuando hay entradas nuevas. La primera consulta siembra el estado sin avisar. Dedupe por guid/id/enlace.",
+  "params": [
+    {
+      "name": "to",
+      "label": "Destinatario (de tu libreta de contactos)",
+      "type": "select",
+      "options_from": "contacts",
+      "required": true,
+      "default": "",
+      "placeholder": ""
+    },
+    {
+      "name": "n",
+      "label": "Novedades máximas por fuente (1-20)",
+      "type": "text",
+      "required": false,
+      "default": "3",
+      "placeholder": "3"
+    },
+    {
+      "name": "config",
+      "label": "ID de credencial SMTP (vacío = la predeterminada)",
+      "type": "text",
+      "required": false,
+      "default": "",
+      "placeholder": ""
+    },
+    {
+      "name": "feeds",
+      "label": "Añadir fuentes RSS/Atom (URLs separadas por ',' o ';')",
+      "type": "text",
+      "required": false,
+      "default": "",
+      "placeholder": "https://ejemplo.com/feed.xml, https://otro.org/atom.xml"
+    }
+  ]
+}

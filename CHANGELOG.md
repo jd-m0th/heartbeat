@@ -970,3 +970,8 @@ en vivo (probes en `logs/probe5.py` y siguientes):
   Verificado: las 4 rutas devuelven 200 con el dashboard (14196 bytes,
   token injectado). Servidor relanzado vía `init-heartbeat` (PID en
   logs/heartbeat.pid).
+
+## v0.1.0 (2026-12-16)
+- CI de Release: binarios **solo Linux** — x86_64 y **ARM64 (Raspberry Pi 64 bits)** — compilados en contenedores ubuntu:22.04 (glibc >= 2.35: Ubuntu 22.04+, Debian 12, Pi OS Bookworm+). Fuera Windows/macOS.
+- Dashboard HTML embebido en el binario (`include_str!`): en la otra máquina basta descargar el binario y ejecutarlo.
+- Assets de la Release: `heartbeat-linux-x86_64`, `heartbeat-linux-arm64`, `heartbeatctl`.

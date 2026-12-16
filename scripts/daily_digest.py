@@ -9,7 +9,9 @@ Secciones del correo:
   2. 📅 Agenda de hoy — del calendario local (config/events.json): recordatorios
      one-shot que caen hoy (🟠) y cumpleaños de hoy (🎂). Solo se incluye si
      hay algo.
-  3. 📰 Titulares — portada de 6 medios (RSS) con dedupe entre medios.
+  3. 📰 Titulares — El País (ES), BBC Mundo (interna.) y los temáticos
+     Ars Technica (tecnología) y Krebs on Security (ciberseguridad),
+     con dedupe entre medios.
   4. ₿ Criptomonedas — BTC y ETH en EUR con variación 24h (CoinGecko).
   5. 🌤️ Clima — geocodificación de la ciudad + previsión de las horas que
      quedan de día, lluvia máx y amanecer/atardecer (Open-Meteo).
@@ -55,11 +57,9 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; HeartbeatDigest/1.0)"}
 
 FEEDS = [
     ("El País", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"),
-    ("El Mundo", "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml"),
-    ("La Vanguardia", "https://www.lavanguardia.com/rss/home.xml"),
-    ("ABC", "https://www.abc.es/rss/2.0/portada/"),
-    ("El Correo", "https://www.elcorreo.com/rss/2.0/portada/"),
-    ("La Verdad", "https://www.laverdad.es/rss/2.0/portada/"),
+    ("BBC Mundo", "https://feeds.bbci.co.uk/mundo/rss.xml"),
+    ("Ars Technica", "https://arstechnica.com/feed/"),
+    ("Krebs on Security", "https://krebsonsecurity.com/feed/"),
 ]
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",

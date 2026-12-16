@@ -4,6 +4,14 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## Sesión — 2026-12-16 · Digest: nuevas fuentes de titulares
+
+- `scripts/daily_digest.py`: la lista `FEEDS` pasa de 6 medios españoles de
+  portada (El País, El Mundo, La Vanguardia, ABC, El Correo, La Verdad) a
+  4 seleccionados: **El País** (ES), **BBC Mundo** (internacional),
+  **Ars Technica** (tecnología) y **Krebs on Security** (ciberseguridad).
+  Manifest y README actualizados.
+
 ## Sesión — 2026-12-16 · Refactor: `changelog_summary.py` pasa de Ollama a Unsloth Studio
 
 - `scripts/changelog_summary.py`: el resumen del CHANGELOG ya no usa Ollama

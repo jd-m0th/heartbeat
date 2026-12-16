@@ -343,9 +343,10 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
 - Primer script "de producto": `scripts/daily_digest.py` — digest diario por
   correo: saludo con el nombre del contacto, agenda de hoy (recordatorios 🟠
   + cumpleaños 🎂 de `events.json` **más las tareas one-shot pendientes de
-  ese día** leídas de `config/task_*.json`, con su hora), titulares de 6
-  medios RSS (El País, El Mundo, La Vanguardia, ABC, El Correo, La Verdad;
-  dedupe), precio BTC/ETH (CoinGecko) y clima del día (Open-Meteo, en tabla
+  ese día** leídas de `config/task_*.json`, con su hora), titulares de
+  4 medios RSS (El País [ES], BBC Mundo [internacional] y los temáticos
+  Ars Technica [tecnología] y Krebs on Security [ciberseguridad]; dedupe),
+  precio BTC/ETH (CoinGecko) y clima del día (Open-Meteo, en tabla
   HTML). Params: `--to` (correo o nombre de la libreta), `--city`, `--n`
   (titulares/medio), `--config`; `--dry-run` imprime sin enviar. Solo
   biblioteca estándar y secciones tolerantes a fallos (con un reintento ante

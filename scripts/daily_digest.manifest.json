@@ -1,6 +1,6 @@
 {
   "label": "📬 Digest diario (agenda + titulares + cripto + clima)",
-  "description": "Envía por correo un digest personal: saludo con el nombre del contacto, eventos de hoy del calendario, titulares de 6 medios (RSS), precio de BTC/ETH y previsión del día (Open-Meteo). El correo se envía con la credencial SMTP guardada.",
+  "description": "Envía por correo un digest personal: saludo con el nombre del contacto, eventos de hoy del calendario, titulares de 4 medios (RSS: El País, BBC Mundo, Ars Technica, Krebs on Security), precio de BTC/ETH y previsión del día (Open-Meteo). El correo se envía con la credencial SMTP guardada.",
   "params": [
     {
       "name": "to",

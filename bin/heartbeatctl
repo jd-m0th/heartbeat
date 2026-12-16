@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# heartbeatctl — arrancar/parar el servidor Heartbeat de forma portable.
+# No depende de funciones del .bashrc ni de rutas fijas: detecta el binario
+# (build local target/release|debug o 'heartbeat' del PATH) y usa logs/
+# relativo a la raiz del proyecto. Subcomandos:
+#   start | stop | restart | status | logs | open | build
+set -euo pipefail
+
+URL="http://127.0.0.1:9876/dashboard"
+
+# Raiz del proyecto: padre del directorio 'bin' que contiene este script.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+LOG_DIR="$ROOT/logs"
+PIDFILE="$LOG_DIR/heartbeat.pid"
+LOGFILE="$LOG_DIR/heartbeat.log"
+
+resolve_bin() {
+    if [ -n "${HEARTBEAT_BIN:-}" ] && [ -x "${HEARTBEAT_BIN}" ]; then
+        printf '%s' "$HEARTBEAT_BIN"; return 0
+    fi
+    if [ -x "$ROOT/target/release/heartbeat" ]; then
+        printf '%s' "$ROOT/target/release/heartbeat"; return 0
+    fi
+    if [ -x "$ROOT/target/debug/heartbeat" ]; then
+        printf '%s' "$ROOT/target/debug/heartbeat"; return 0
+    fi
+    if command -v heartbeat >/dev/null 2>&1; then
+        command -v heartbeat; return 0
+    fi
+    return 1
+}
+
+running_pid() {
+    local pid
+    if [ -f "$PIDFILE" ]; then
+        pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            printf '%s' "$pid"; return 0
+        fi
+    fi
+    return 1
+}
+
+cmd_start() {
+    local pid bin
+    if pid="$(running_pid)"; then
+        echo "Heartbeat ya esta corriendo (PID $pid) — $URL"
+        return 0
+    fi
+    if ! bin="$(resolve_bin)"; then
+        echo "❌ Binario no encontrado. Opciones:"
+        echo "   - compilar:  cargo build --release  (o: heartbeatctl build)"
+        echo "   - descargar de Releases y ejecutar este mismo script"
+        echo "   - o Senalar el ejecutable: HEARTBEAT_BIN=/ruta/heartbeat heartbeatctl start"
+        return 1
+    fi
+    mkdir -p "$LOG_DIR"
+    cd "$ROOT"
+    nohup "$bin" >> "$LOGFILE" 2>&1 &
+    echo $! > "$PIDFILE"
+    sleep 1
+    pid="$(cat "$PIDFILE")"
+    if kill -0 "$pid" 2>/dev/null; then
+        echo "✅ Heartbeat arrancado (PID $pid) desde: $bin"
+        echo "   Log: $LOGFILE"
+        echo "   Web: $URL"
+    else
+        rm -f "$PIDFILE"
+        echo "❌ El arranque fallo. Ultimas lineas del log:"
+        tail -n 5 "$LOGFILE" 2>/dev/null || true
+        return 1
+    fi
+}
+
+cmd_stop() {
+    local pid
+    if ! pid="$(running_pid)"; then
+        echo "Heartbeat no esta corriendo."
+        rm -f "$PIDFILE"
+        return 0
+    fi
+    kill "$pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.5
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+        kill -9 "$pid" 2>/dev/null || true
+        echo "(terminado con SIGKILL tras 10s)"
+    fi
+    rm -f "$PIDFILE"
+    echo "🛑 Heartbeat parado (PID $pid)."
+}
+
+cmd_status() {
+    local pid
+    if pid="$(running_pid)"; then
+        echo "Corriendo (PID $pid) — $URL"
+    else
+        echo "Parado."
+    fi
+}
+
+cmd_restart() { cmd_stop; cmd_start; }
+
+cmd_logs() { tail -n 40 -f "$LOGFILE"; }
+
+cmd_open() {
+    if ! running_pid >/dev/null; then
+        echo "❌ No esta corriendo. Primero: heartbeatctl start"
+        return 1
+    fi
+    if command -v xdg-open >/dev/null 2>&1; then xdg-open "$URL"
+    elif command -v open >/dev/null 2>&1; then open "$URL"
+    else echo "Abre a mano: $URL"; fi
+}
+
+cmd_build() {
+    cd "$ROOT"
+    if ! command -v cargo >/dev/null 2>&1; then
+        echo "❌ cargo no esta en el PATH (instala rustup: https://rustup.rs)"
+        return 1
+    fi
+    cargo build --release
+    echo "✅ Compilado: $ROOT/target/release/heartbeat"
+}
+
+case "${1:-}" in
+    start)   cmd_start ;;
+    stop)    cmd_stop ;;
+    restart) cmd_restart ;;
+    status)  cmd_status ;;
+    logs)    cmd_logs ;;
+    open)    cmd_open ;;
+    build)   cmd_build ;;
+    *) echo "Uso: heartbeatctl {start|stop|restart|status|logs|open|build}"; exit 1 ;;
+esac

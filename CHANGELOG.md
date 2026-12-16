@@ -6,6 +6,18 @@ agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
 ## [Unreleased] — 2026-12-16 · Distribución sin compilar: Releases + binario autocontenido
 
+- `bin/heartbeatctl` (nuevo, portable): arrancar/parar/restart/status/logs/
+  open/build el servidor sin depender de funciones del `.bashrc` ni rutas
+  fijas; detecta el binario (`$HEARTBEAT_BIN` → `target/release` →
+  `target/debug` → PATH) y usa `logs/heartbeat.{log,pid}` relativos al repo.
+  Se adjunta también a cada GitHub Release (instalable a `~/.local/bin`).
+- `README.md`, secciones 2 y 3: `heartbeatctl` pasa a ser el metodo
+  recomendado en cualquier maquina; las funciones `init/stop/open-heartbeat`
+  del `.bashrc` quedan documentadas como convenience SOLO de esta maquina
+  (desarrollo); nueva sección «Instalar a PATH».
+- `.github/workflows/release.yml`: la Release incluye ahora `heartbeatctl`
+  además de los tres ejecutables.
+
 - `src/main.rs`: el dashboard se sirve ahora con `include_str!("dashboard.html")`
   (embeber en tiempo de compilación) en vez de leerlo de disco; el binario
   queda autocontenido y no necesita `src/` junto al ejecutable.

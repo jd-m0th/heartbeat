@@ -76,10 +76,42 @@ lado). El pipeline de YouTube sigue necesitando `python3` + `yt-dlp` +
 
 ## 2. Arrancar el servidor
 
-### Metodo habitual: funciones del .bashrc
+### Metodo recomendado (cualquier maquina): `bin/heartbeatctl`
 
-En `~/.bashrc` hay dos funciones para esto (recargar con `source ~/.bashrc`
-tras editarlas):
+Script portable incluido en el repo; no depende de funciones del shell ni de
+rutas fijas. Detecta el binario en este orden: `$HEARTBEAT_BIN` →
+`target/release/heartbeat` → `target/debug/heartbeat` → `heartbeat` del PATH.
+
+    bin/heartbeatctl start     # arranca en segundo plano (log + pid en logs/)
+    bin/heartbeatctl status    # si esta corriendo y su PID
+    bin/heartbeatctl logs      # tail -f del log
+    bin/heartbeatctl open      # abre el dashboard en el navegador
+    bin/heartbeatctl stop      # para el servidor (TERM y, tras 10s, KILL)
+    bin/heartbeatctl restart   # stop + start
+    bin/heartbeatctl build     # cargo build --release (solo si se compila)
+
+Funciona igual con el binario descargado de Releases: copia el ejecutable a
+la raiz del proyecto (o a cualquier sitio y usa `HEARTBEAT_BIN=/ruta/heartbeat`)
+y lanza `bin/heartbeatctl start`.
+
+### Instalar a PATH (opcional, maquinas sin compilacion)
+
+Para poder ejecutar el servidor desde cualquier directorio sin ruta:
+
+    install -Dm755 heartbeat ~/.local/bin/heartbeat        # el binario
+    install -Dm755 heartbeatctl ~/.local/bin/heartbeatctl  # bin/heartbeatctl
+
+(ya tienes `~/.local/bin` en el PATH en las distros modernas; si no, anade
+`export PATH="$HOME/.local/bin:$PATH"` a tu `~/.bashrc`). Despues:
+
+    heartbeatctl start    # gestiona log/pid como arriba
+    heartbeat             # o en primer plano, Ctrl+C para parar
+
+### Solo desarrollo local: funciones del .bashrc (esta maquina)
+
+Estas funciones viven en el `~/.bashrc` de esta maquina; NO se distribuyen
+(con ellas se sustituye `heartbeatctl build` + `start`). En `~/.bashrc` hay
+dos funciones para esto (recargar con `source ~/.bashrc` tras editarlas):
 
 - **`init-heartbeat`** — el metodo de arrastre completo:
   1. Exporta al PATH el toolchain estable de rustup (en esta maquina no
@@ -124,9 +156,11 @@ pruebas manuales suele ser el de `target/debug/`.)
 
 ## 3. Parar el servidor
 
-    # Opcion preferida: funcion stop-heartbeat del .bashrc
-    # (SIGTERM graceful, escala a SIGKILL si hiciera falta; limpia el
-    #  pid file y tiene fallback de comprobacion por pgrep)
+    # Opcion preferida (cualquier maquina):
+    bin/heartbeatctl stop
+    # (SIGTERM graceful, escala a SIGKILL tras 10s; limpia logs/heartbeat.pid)
+
+    # Solo en esta maquina: funcion stop-heartbeat del .bashrc
     stop-heartbeat
 
     # Opcion A: si guardaste el PID al arrancar

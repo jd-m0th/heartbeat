@@ -54,10 +54,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+      - uses: actions/checkout@v4
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*/* \
+          chmod +x bin/heartbeatctl
+          gh release create "$GITHUB_REF_NAME" dist/*/* bin/heartbeatctl \
             --title "Heartbeat $GITHUB_REF_NAME" \
             --notes "Binarios precompilados. Ejecuta el correspondiente a tu plataforma (el de Linux requiere una distro reciente, glibc >= 2.39). Al primer arranque se crea config/ con el token de API. Instructions: README.md"

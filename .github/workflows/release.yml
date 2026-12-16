@@ -1,0 +1,63 @@
+name: Release
+
+# Al publicar un tag v* (p.ej. v0.1.0) se compilan los binarios de las 3
+# plataformas y se adjuntan a una GitHub Release automatica.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: heartbeat-linux-x86_64
+            bin: target/release/heartbeat
+          - os: windows-latest
+            asset: heartbeat-windows-x86_64.exe
+            bin: target/release/heartbeat.exe
+          - os: macos-latest
+            asset: heartbeat-macos-arm64
+            bin: target/release/heartbeat
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+      - name: Build (release)
+        run: cargo build --release
+      - name: Stage asset
+        shell: bash
+        run: |
+          cp "${{ matrix.bin }}" "${{ matrix.asset }}"
+          test -s "${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*/* \
+            --title "Heartbeat $GITHUB_REF_NAME" \
+            --notes "Binarios precompilados. Ejecuta el correspondiente a tu plataforma (el de Linux requiere una distro reciente, glibc >= 2.39). Al primer arranque se crea config/ con el token de API. Instructions: README.md"

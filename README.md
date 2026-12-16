@@ -56,6 +56,24 @@ Al primer arranque se crean `config/` y el token de API (`config/api_token`,
 32 bytes aleatorios, modo 0600) automaticamente; esos datos nunca se suben
 al repositorio. El servidor escucha siempre en 127.0.0.1:9876.
 
+### Binarios precompilados (GitHub Releases, sin compilar)
+
+Cada tag `v*` dispara el workflow `.github/workflows/release.yml`, que
+compila en GitHub y adjunta a la Release los ejecutables para **Linux
+(x86_64, requiere glibc >= 2.39, p.ej. Ubuntu 24.04+/Fedora 40+)**,
+**Windows (x86_64)** y **macOS (Apple Silicon)**. En la otra maquina solo
+hace falta descargar y ejecutar:
+
+    # Linux (ejemplo)
+    curl -L -o heartbeat \
+      https://github.com/jd-m0th/heartbeat/releases/latest/download/heartbeat-linux-x86_64
+    chmod +x heartbeat
+    ./heartbeat
+
+El binario lleva el dashboard HTML incrustado (no necesita `src/` a su
+lado). El pipeline de YouTube sigue necesitando `python3` + `yt-dlp` +
+`ffmpeg` en la maquina si se usa esa pestana; el resto funciona standalone.
+
 ## 2. Arrancar el servidor
 
 ### Metodo habitual: funciones del .bashrc

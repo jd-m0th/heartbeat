@@ -1266,26 +1266,23 @@ async fn execute_mp3_schedule(task_id: web::Path<String>) -> impl Responder {
 // __API_TOKEN__ placeholder, so its fetch() calls are authenticated
 // without any browser-side configuration.
 async fn dashboard(req: HttpRequest, api_token: web::Data<String>) -> impl Responder {
-    match fs::read_to_string(project_root().join("src").join("dashboard.html")) {
-        Ok(content) => {
-            // Round 5 (S1): the token is only embedded when the request
-            // already presents a valid X-API-Token. Anonymous GETs (any
-            // local process or other-user page on loopback) receive the
-            // page in "prompt" mode and learn nothing secret.
-            let presented = req
-                .headers()
-                .get("x-api-token")
-                .and_then(|v| v.to_str().ok())
-                .map(|v| token_eq(v, api_token.as_str()))
-                .unwrap_or(false);
-            let injected = if presented { api_token.as_str() } else { "" };
-            HttpResponse::Ok()
-                .content_type("text/html; charset=utf-8")
-                .body(content.replace("__API_TOKEN__", injected))
-        }
-        // Audit point 7: generic 404 without leaking the internal path.
-        Err(_e) => HttpResponse::NotFound().body("Dashboard not found"),
-    }
+    // The dashboard HTML is embedded at compile time so the binary is
+    // fully self-contained for distributed releases (no src/ needed).
+    let content = include_str!("dashboard.html");
+    // Round 5 (S1): the token is only embedded when the request
+    // already presents a valid X-API-Token. Anonymous GETs (any
+    // local process or other-user page on loopback) receive the
+    // page in "prompt" mode and learn nothing secret.
+    let presented = req
+        .headers()
+        .get("x-api-token")
+        .and_then(|v| v.to_str().ok())
+        .map(|v| token_eq(v, api_token.as_str()))
+        .unwrap_or(false);
+    let injected = if presented { api_token.as_str() } else { "" };
+    HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(content.replace("__API_TOKEN__", injected))
 }
 
 // ── Generic pipeline task API (refactor 2026-12-15) ──────────────

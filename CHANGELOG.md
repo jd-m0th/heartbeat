@@ -4,6 +4,17 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## [Unreleased] — 2026-12-16 · Distribución sin compilar: Releases + binario autocontenido
+
+- `src/main.rs`: el dashboard se sirve ahora con `include_str!("dashboard.html")`
+  (embeber en tiempo de compilación) en vez de leerlo de disco; el binario
+  queda autocontenido y no necesita `src/` junto al ejecutable.
+- `.github/workflows/release.yml` (nuevo): al empujar un tag `v*` compila
+  en Linux/Windows/macOS (con caché de cargo) y crea una GitHub Release con
+  los tres ejecutables adjuntos.
+- `README.md`: sección «Binarios precompilados (GitHub Releases)» con los
+  pasos de descarga/ejecución y el requisito de glibc >= 2.39 para Linux.
+
 ## [Unreleased] — 2026-12-16 · Portabilidad: compilación en otra máquina
 
 - `src/pipeline.rs`: el script embebido de YouTube ya no tiene como último

@@ -55,10 +55,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5   # ANTES del download: el checkout limpia no-trackeados
       - uses: actions/download-artifact@v4
         with:
           path: dist
-      - uses: actions/checkout@v5
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -137,10 +137,19 @@ def unsloth_check(base_url, model, api_key):
     except (urllib.error.URLError, OSError) as e:
         fail("Unsloth Studio inalcanzable en %s (%s). ¿Está arrancado?"
              % (base_url, e))
-    names = [m.get("id", "") for m in d.get("data", [])]
-    if model not in names:
-        fail("modelo '%s' no disponible en Unsloth Studio. Cargados: %s"
-             % (model, ", ".join(names) or "(ninguno)"))
+    models = d.get("data", [])
+    ids = [m.get("id", "") for m in models]
+    if model not in ids:
+        fail("modelo '%s' no existe en Unsloth Studio. Disponibles: %s"
+             % (model, ", ".join(ids) or "(ninguno)"))
+    # /v1/models lista TODOS los descargados: comprobar además que el
+    # pedido está CARGADO (si no, chat/completions responde 400)
+    cargados = [m.get("id", "") for m in models if m.get("loaded")]
+    if not any(m.get("id") == model and m.get("loaded") for m in models):
+        fail("modelo '%s' descargado pero NO cargado en Unsloth Studio "
+             "(cargado ahora: %s). Cárgalo en Studio o pasa --model %s"
+             % (model, ", ".join(cargados) or "ninguno",
+                cargados[0] if cargados else "<id-del-modelo-cargado>"))
 
 
 def unsloth_summarize(base_url, model, changelog_text, api_key):
@@ -161,8 +170,13 @@ def unsloth_summarize(base_url, model, changelog_text, api_key):
             "max_tokens": MAX_TOKENS,
         }, timeout=LLM_TIMEOUT, api_key=api_key)
     except urllib.error.HTTPError as e:
-        fail("Unsloth Studio devolvió HTTP %s al pedir el resumen (%s)"
-             % (e.code, model))
+        detalle = ""
+        try:
+            detalle = e.read().decode("utf-8", "replace")[:200].strip()
+        except Exception:
+            pass
+        fail("Unsloth Studio devolvió HTTP %s al pedir el resumen (%s)%s"
+             % (e.code, model, (" — " + detalle) if detalle else ""))
     except (urllib.error.URLError, OSError) as e:
         fail("error de red con Unsloth Studio: %s" % e)
     except (ValueError, KeyError, IndexError) as e:

@@ -450,10 +450,16 @@ def clima(ciudad, now):
         if amanecer != "?" or atardecer != "?":
             lineas.append(f"   🌅 Amanecer: {amanecer}  ·  🌇 Atardecer: {atardecer}")
         return lineas, clima_html_fragment(ciudad, bloques, max_lluvia, amanecer, atardecer)
-    except Exception:
+    except Exception as e:
+        # dejar rastro del motivo (antes se tragaba el error en silencio y
+        # el correo solo salía con el ⚠ genérico, sin saber por qué)
+        detalle = "%s: %s" % (type(e).__name__, str(e))[:160]
+        print("daily_digest: clima no disponible para '%s' (%s)"
+              % (ciudad, detalle), file=sys.stderr)
         return (
-            [f"🌤️ Pronóstico — {ciudad}", "   ⚠ Clima no disponible"],
-            '<div style="color:#b00020;">⚠ Clima no disponible</div>',
+            [f"🌤️ Pronóstico — {ciudad}", "   ⚠ Clima no disponible (%s)" % detalle],
+            '<div style="color:#b00020;">⚠ Clima no disponible (%s)</div>'
+            % html_mod.escape(detalle),
         )
 
 

@@ -4,6 +4,13 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## Sesión — 2026-12-17 · Digest: diagnóstico del clima
+
+- `daily_digest.py`: el fallo del clima ya no se traga en silencio — el
+  aviso del correo (y stderr) incluyen el motivo (`⚠ Clima no disponible
+  (TypeError: ...)` en vez del ⚠ genérico). Det tras un digest de las
+  06:00 con clima vacío sin rastro del error.
+
 ## Sesión — 2026-12-16 · Digest y changelog_summary: fuentes, clima y carga automática
 
 - `changelog_summary.py`: si el modelo está descargado pero **no cargado**

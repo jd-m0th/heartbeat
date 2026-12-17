@@ -4,6 +4,15 @@ Cambios notables del proyecto Heartbeat. Formato inspirado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las entradas se
 agrupan por fecha. Auditoría de referencia de esta ronda: `security_audit.md`.
 
+## Sesión — 2026-12-17 · changelog_summary: modelo Qwen4-35B-A3B-abliterated-Mix-31G
+
+- `changelog_summary.py`: el modelo por defecto pasa de
+  `unsloth/Qwen4-35B-A3B-GGUF` a **`Qwen4-35B-A3B-abliterated-Mix-31G`**
+  (GGUF local en `~/Descargas`, ya cargado en Unsloth Studio). Actualizado
+  también en el manifest (default/placeholder) y en la configuración de la
+  tarea programada. README al día. Verificado con `--dry-run` de punta a
+  punta: resumen generado correctamente con el nuevo modelo.
+
 ## Sesión — 2026-12-17 · Digest: diagnóstico del clima
 
 - `daily_digest.py`: el fallo del clima ya no se traga en silencio — el

@@ -320,7 +320,7 @@ def main():
                     "envía por correo")
     p.add_argument("--to", required=True,
                    help="destinatario(s) separados por ',' o ';'")
-    p.add_argument("--model", default="unsloth/Qwen4-35B-A3B-GGUF",
+    p.add_argument("--model", default="Qwen4-35B-A3B-abliterated-Mix-31G",
                    help="identificador del modelo en Unsloth Studio")
     p.add_argument("--url", default="http://127.0.0.1:8888/v1",
                    help="base URL de la API de Unsloth Studio (OpenAI-compatible)")

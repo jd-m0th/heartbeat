@@ -1,6 +1,6 @@
 {
   "label": "📝 Resumen del CHANGELOG → correo (Unsloth Studio)",
-  "description": "Comprueba si el CHANGELOG tiene entradas de hoy: si las hay, resume las N más recientes con el modelo cargado en Unsloth Studio (API compatible con OpenAI, por defecto unsloth/Qwen4-35B-A3B-GGUF) y envía el resumen por correo; si no, avisa «Sin cambios hoy» sin llamar al modelo. Requiere Unsloth Studio en marcha cuando hay novedades y la API key en UNSLOTH_API_KEY o config/unsloth_api_key.",
+  "description": "Comprueba si el CHANGELOG tiene entradas de hoy: si las hay, resume las N más recientes con el modelo cargado en Unsloth Studio (API compatible con OpenAI, por defecto Qwen4-35B-A3B-abliterated-Mix-31G) y envía el resumen por correo; si no, avisa «Sin cambios hoy» sin llamar al modelo. Requiere Unsloth Studio en marcha cuando hay novedades y la API key en UNSLOTH_API_KEY o config/unsloth_api_key.",
   "params": [
     {
       "name": "to",
@@ -16,8 +16,8 @@
       "label": "Modelo de Unsloth Studio",
       "type": "text",
       "required": false,
-      "default": "unsloth/Qwen4-35B-A3B-GGUF",
-      "placeholder": "unsloth/Qwen4-35B-A3B-GGUF"
+      "default": "Qwen4-35B-A3B-abliterated-Mix-31G",
+      "placeholder": "Qwen4-35B-A3B-abliterated-Mix-31G"
     },
     {
       "name": "url",

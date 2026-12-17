@@ -378,7 +378,7 @@ Motor de tareas genericas (`/api/tasks`, pestana «Tareas» del dashboard):
   entradas fechadas **hoy** (en los encabezados `##`); si no las hay,
   envía un correo corto «Sin cambios hoy» **sin llamar al modelo**. Si
   las hay, toma las N secciones más recientes (def. 5), las resume con
-  el modelo cargado en Unsloth Studio (def. `unsloth/Qwen4-35B-A3B-GGUF`,
+  el modelo cargado en Unsloth Studio (def. `Qwen4-35B-A3B-abliterated-Mix-31G`,
   base URL def. `http://127.0.0.1:8888/v1`; API compatible con OpenAI
   vía `/v1/models` + `/v1/chat/completions`, solo stdlib con urllib) y
   envía el resumen por hb_mail (HTML + texto plano). Params para Tareas:

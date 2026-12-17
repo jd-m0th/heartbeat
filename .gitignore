@@ -14,6 +14,8 @@
 /logs
 /downloads
 /server.log
+/nohup.out
+/unsloth.log
 pipeline/logs/
 
 # === Python ===

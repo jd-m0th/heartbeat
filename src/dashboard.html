@@ -391,9 +391,14 @@ if (!API_TOKEN) {
       opts.headers = Object.assign({}, h, { 'X-API-Token': API_TOKEN });
     }
     return _fetch.call(window, url, opts).then(function (r) {
-      // A 401 means the stored token is stale (server regenerated it):
-      // drop it so the next load asks again instead of failing silently.
-      if (r && r.status === 401 && !"__API_TOKEN__" && !API_TOKEN) {
+      // A 401 means the token we sent is stale (server regenerated it):
+      // drop any session-stored copy so the next load asks again instead of
+      // failing silently. Fix 2026-12-18: the old guard made this branch
+      // unreachable (with an embedded token the placeholder check negated a
+      // non-empty string = always false; with a stored token the emptiness
+      // check was always false), so a stale token 401-ed forever with no
+      // recovery path.
+      if (r && r.status === 401) {
         try { sessionStorage.removeItem('hb_api_token'); } catch (e) {}
       }
       return r;

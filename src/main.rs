@@ -46,6 +46,20 @@ impl RateLimiter {
         RateLimiter { max_requests, window_secs, state: std::sync::Mutex::new((0, 0)) }
     }
 
+    /// Seconds left until the current fixed window resets (for `Retry-After`).
+    /// Fix 2026-12-18 (audit rec): 429 responses now advertise when to retry.
+    pub fn retry_after_secs(&self) -> u64 {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let st = match self.state.lock() {
+            Ok(s) => *s,
+            Err(_) => return self.window_secs,
+        };
+        self.window_secs.saturating_sub(now.saturating_sub(st.0)).max(1)
+    }
+
     /// Returns true when the request is allowed, false when rate-limited.
     pub fn allow(&self) -> bool {
         let now = std::time::SystemTime::now()
@@ -167,10 +181,14 @@ where
         // 2) Rate limiting for /api/* endpoints (audit point 9)
         if req.path().starts_with("/api/") && !self.limiter.allow() {
             let (req, _) = req.into_parts();
+            let retry_after = self.limiter.retry_after_secs();
             let mut res = HttpResponse::TooManyRequests().json(serde_json::json!({
                 "success": false,
                 "message": "Rate limit exceeded, try again shortly"
             }));
+            if let Ok(rv) = actix_web::http::header::HeaderValue::from_str(&retry_after.to_string()) {
+                let _ = res.headers_mut().insert(actix_web::http::header::RETRY_AFTER, rv);
+            }
             set_sec_headers(res.headers_mut());
             return Box::pin(async move {
                 Ok(ServiceResponse::new(req, res).map_into_right_body())
@@ -247,15 +265,21 @@ fn load_api_token() -> String {
 
     use std::io::Read;
     let mut buf = [0u8; 32];
+    let mut urandom_ok = false;
     if let Ok(mut f) = fs::File::open("/dev/urandom") {
-        let _ = f.read_exact(&mut buf);
+        urandom_ok = f.read_exact(&mut buf).is_ok();
     }
-    // Mix in the current time as extra entropy (in case /dev/urandom failed).
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos() as u64)
-        .unwrap_or(0);
-    buf[..8].copy_from_slice(&nanos.to_le_bytes());
+    if !urandom_ok {
+        // Fallback only: wall-clock nanos are weak entropy. Fix 2026-12-18:
+        // this mix-in used to run unconditionally, overwriting 8 of the 32
+        // random bytes and cutting the token to ~216 bits of real entropy
+        // even when /dev/urandom worked fine.
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos() as u64)
+            .unwrap_or(0);
+        buf[..8].copy_from_slice(&nanos.to_le_bytes());
+    }
 
     let token: String = buf.iter().map(|b| format!("{:02x}", b)).collect();
     if fs::write(&path, &token).is_ok() {
